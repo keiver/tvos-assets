@@ -7,7 +7,7 @@ tvos-assets writes the `Images.xcassets` catalog Xcode expects: tvOS parallax ap
 Run it as a CLI, from Node, or as an [Expo config plugin](#expo-config-plugin) on every `expo prebuild`.
 
 <p align="center">
-  <img src="docs/preview-tvos-assets.webp" alt="Apple TV Home Screen with an app focused: its generated Top Shelf image, a golden hexagon on a gold honeycomb background, fills the top of the screen above its generated parallax app icon" width="100%">
+  <img src="docs/preview-tvos-assets.webp" alt="Apple TV Home Screen with an app focused: its generated Top Shelf image, a golden hexagon on a black honeycomb background, fills the top of the screen above its generated parallax app icon" width="100%">
 </p>
 
 The art and config are in [`examples/honeycomb`](examples/honeycomb).
@@ -140,18 +140,6 @@ A misspelled path fails and lists the keys that exist at that level. `--print-co
 
 Every run writes a `preview.html` beside your assets. Open it to check the whole catalog in a browser before you touch Xcode.
 
-<p align="center">
-  <img src="docs/preview-full.webp" alt="preview.html showing the run inputs, the command, and the generated asset catalog" width="100%">
-</p>
-
-It's one file with every image embedded, so it works offline and can go straight to a designer. It shows:
-
-- **Where everything came from**: each input with its role, the exact command, and the merged config. Paths are relative or start with `~`, so a shared page never exposes your machine's paths.
-- **Every generated file** with its real name and pixel size, transparency on a checkerboard, and the splash colors as light and dark swatches. Click a thumbnail to open the full-size file.
-- **The splash on device screens**: the logo each device loads, at its size in points, centred on the splash color on an iPhone 17 Pro Max, iPad Pro 13-inch and Apple TV screen, with a dark version when the dark splash looks different.
-- **Live parallax**: point at an imagestack and its layers separate the way tvOS moves them on focus.
-- **The App Store assets** with `--app-store`: each image with its safe area outlined, and the videos playing (they're too big to embed, so they play from the files beside the page).
-
 [`examples/honeycomb/output/preview.html`](examples/honeycomb/output/preview.html) is one you can open from a clone.
 
 With `--out-dir` it's written beside `Images.xcassets`, so Xcode never compiles it in. `--no-preview` skips it.
@@ -171,6 +159,8 @@ Regenerate everything on each `expo prebuild`, for tvOS (`EXPO_TV=1`) and iOS:
 ```
 
 There's no `icon` prop here: with art for both layers, the plugin assembles the icon. Props are the **Plugin** column of the [options table](#options), with paths relative to the project root. Anything else goes through `config`, a JSON config file merged under the props.
+
+For the plugin in a shipped app, with layers, a splash and App Store assets, see [Tomo TV's `app.json`](https://github.com/keiver/tomotv/blob/main/app.json).
 
 - `EXPO_TV=1 expo prebuild` writes `AppIcon.brandassets` (both imagestacks and both Top Shelf images) into `ios/<project>/Images.xcassets/` and sets the tvOS `Info.plist` icon and Top Shelf keys.
 - `expo prebuild` writes the iOS `AppIcon.appiconset` with its light, dark and tinted icons.
@@ -276,7 +266,7 @@ With `--app-store`, tvos-assets also writes the creative assets App Store Connec
 | In-App Event card | `event-card.png` 3840x2160 | `event-card.mp4`, 15-30 s | off, needs `source` |
 | In-App Event details | `event-details.png` 2160x3840 | `event-details.mp4`, 15-30 s | off, needs `source` |
 
-Each placement in App Store Connect takes one image or one video. Images are opaque PNGs. Videos are written when a placement has `animate` or a recording: H.264 High (libx264, steady quality across the loop point) with AAC audio, or ProRes 422 HQ in `.mov` with `video.codec: "prores"` (VideoToolbox on a Mac). Upload the files in App Store Connect under Header and Search Results, or to the Asset Library.
+Each placement in App Store Connect takes one image or one video. Images are opaque PNGs. Videos are written when a placement has `animate` or a recording: H.264 High (libx264, steady quality across the loop point) with AAC audio, or ProRes 422 HQ in `.mov` with `video.codec: "prores"` (VideoToolbox on a Mac). Upload the files in App Store Connect under Header and Search Results, or to the Asset Library: see Apple's [App Store asset best practices and resources](https://developer.apple.com/app-store/asset-best-practices/).
 
 By default, each image is your backdrop (`--app-store-background`, else `--background`) with the mark (`--mark`, else the icon), or `--app-store-center` art such as a wordmark, centred in the safe area from Apple's templates. Each placement can have its own:
 
@@ -293,7 +283,17 @@ Apple publishes no safe area for In-App Event media, so those two need a `source
 
 ### Row artwork
 
-Give a placement a `source` (SVG or PNG) and it uses that finished art instead of the backdrop and mark. **Row artwork** is an SVG of rows of one repeated card shape, such as a Figma or Sketch export. tvos-assets re-tiles it to every canvas, so one file serves every placement. With `animate`, it also writes a looping video in which the rows slide one card per loop, in alternating directions.
+A placement's `source` is your own finished art (SVG or PNG), used instead of the backdrop and mark. Row artwork is a `source` that tvos-assets can also resize and animate: one SVG of a wall of cards, the same shape repeated in rows. These are six of them, as product page headers:
+
+<p align="center">
+  <img src="docs/row-artwork.webp" alt="Six row artwork files rendered as 21:9 headers: dots, pills, honeycomb, tiles, screens and diamonds" width="100%">
+</p>
+
+From that one file you get:
+
+- **An image for every placement.** The rows are repeated to fill each canvas, with your design kept in the middle.
+- **A rows video**, with `animate: { rows: 20 }`. For 20 seconds each row slides sideways by one card, every other row in the opposite direction. It ends where it started, so it loops.
+- **Or a rise video**, with `animate: { rise: 20 }`. Nothing slides; cards come up out of a flat surface and sink back. See [Cards that rise](#cards-that-rise).
 
 ```json
 "appStore": {
@@ -306,12 +306,39 @@ Give a placement a `source` (SVG or PNG) and it uses that finished art instead o
 
 That writes `header.png` and `header.mp4`, `search-results.png` and `search-results.mp4`, and `universal.png`. The art is centred in each safe area; if the card under your logo wouldn't fit one whole, the art shifts until it does. A record in `.tvos-assets-store.json` skips files whose inputs haven't changed, so videos only render again when the art or settings change.
 
-What moves and what stays:
+#### How the file is built
 
-- **Drawn through the mask** (the fill behind the cards, type seen through them): stays put while the cards slide over it.
-- **Drawn on top, inside one card** (a live dot): rides with that card. A row moves one card per loop, so in the last half second it hands over to the next card and the loop closes.
-- **Everything else drawn on top** (a vignette, a logo across cards, anything in a transformed group): stays put.
-- **Texture that should move with the cards**, such as scan lines: put it in the cards' fill as a `pattern` with `patternUnits="userSpaceOnUse"`.
+The cards are the shapes inside one `<mask>`. They work as windows: art drawn with that mask shows only inside the cards.
+
+```svg
+<svg width="3840" height="1646" viewBox="0 0 3840 1646" xmlns="http://www.w3.org/2000/svg">
+  <!-- the wall between the cards -->
+  <rect width="3840" height="1646" fill="#0D0D0F"/>
+
+  <!-- the cards: one shape each, in even rows -->
+  <mask id="cards">
+    <rect x="450" y="273" width="900" height="300" rx="150" fill="white"/>
+    <rect x="1470" y="273" width="900" height="300" rx="150" fill="white"/>
+    …
+  </mask>
+
+  <!-- what shows inside the cards -->
+  <rect width="3840" height="1646" fill="url(#light)" mask="url(#cards)"/>
+
+  <!-- drawn on top, inside one card -->
+  <circle cx="1695" cy="823" r="40" fill="#FF3B30"/>
+</svg>
+```
+
+Where you draw something decides what it does in a rows video:
+
+| Where it is drawn | In the video |
+|---|---|
+| In the mask (a card) | Slides with its row. |
+| Through the mask (the light above, type seen through the cards) | Stays still. The cards slide across it like windows. |
+| In a card's own fill, as a `pattern` with `patternUnits="userSpaceOnUse"` (scan lines) | Moves with the cards. |
+| On top, inside one card (the red dot above) | Rides that card. In the last half second it hands over to the next card, which closes the loop. |
+| On top, anywhere else (a vignette, a logo across several cards, anything in a transformed group) | Stays still. |
 
 Design at 3840x1646 (the header) and export SVG. Each rule is checked, and a file that breaks one fails with a message naming it:
 
@@ -326,11 +353,9 @@ Design at 3840x1646 (the header) and export SVG. Each rule is checked, and a fil
 | No `<text>`, and no `<image>` linking outside the file | Outline text and embed images so every machine renders the same. |
 | A shape may hold one `<animate attributeName values dur>` whose `dur` divides the loop | Videos play it; stills show its first value. |
 
-[`examples/row-artwork/`](examples/row-artwork) has six files that pass, one per card shape, each built on one of the features above. Here they are as product page headers, in the table's order from the top left:
+#### The six examples
 
-<p align="center">
-  <img src="docs/row-artwork.webp" alt="The six example row artwork files rendered as 21:9 headers: dots, pills, honeycomb, tiles, screens and diamonds" width="100%">
-</p>
+The files pictured above are in [`examples/row-artwork/`](examples/row-artwork), in this order from the top left. Each one uses a different part of the table above:
 
 | File | Cards | What it shows | Made for |
 |---|---|---|---|
@@ -341,21 +366,25 @@ Design at 3840x1646 (the header) and export SVG. Each rule is checked, and a fil
 | `5-screens.svg` | 16:9 screens | Scan lines as a `pattern` in the cards' fill | `rows` |
 | `6-diamonds.svg` | diamonds | The mark pressed into every card through a `pattern` | `rise` |
 
-To render one from a clone, name it as a placement's `source`:
+To render one, name it as the `source` of each placement that should use it. From a clone of this repo, after `npm install`:
 
 ```bash
-tvos-assets --icon ./icon.svg --background ./bg.png --color "#1C1C1E" --app-store \
-  --set appStore.header.source=./examples/row-artwork/1-dots.svg \
-  --set appStore.header.animate.rows=20
+ART=./examples/row-artwork/1-dots.svg
+npm run dev -- --app-store --output ~ \
+  --icon ./examples/honeycomb/brand/icon.svg \
+  --background ./examples/honeycomb/brand/background.svg --color "#FFC914" \
+  --set appStore.header.source=$ART --set appStore.header.animate.rows=20 \
+  --set appStore.searchResults.source=$ART --set appStore.searchResults.animate.rows=20 \
+  --set appStore.universal.source=$ART
 ```
 
-That writes `AppStore/header.png` and `AppStore/header.mp4`. For the two files made for `rise`, set `animate.rise` instead: see [Cards that rise](#cards-that-rise).
+`npm run dev` runs the clone's own source; a `tvos-assets` installed earlier may be too old to know `--app-store`. That writes a timestamped zip to your home folder. Its `AppStore/` folder holds `header.png`, `header.mp4`, `search-results.png`, `search-results.mp4` and `universal.png` (universal takes no video). A placement left without a `source` gets the default image instead: the background with the icon on it, and no video. For the two files made for `rise`, set `animate.rise` instead: see [Cards that rise](#cards-that-rise).
 
 Only the cards move in a rows video, so each frame is blended from layers drawn once, several frames at a time. A 20 s 4K header takes about 30 s on an M1 Max. Art the blend can't reproduce exactly is drawn in full each frame instead.
 
 ### Cards that rise
 
-`animate` with `rise` in place of `rows` makes a different video from the same row artwork. The rows stay where they are. The surface is empty, and cards come up out of it and sink back a few at a time, so the only cards on screen are the ones on their way in or out. The still shows every card up.
+`rise` is the other video row artwork can make: set `animate: { rise: 20 }` in place of `rows`. Nothing slides. The video shows the flat surface with no cards on it, and a few cards at a time come up out of the surface and sink back into it. The only cards on screen are the ones on their way up or down. The image still shows every card up.
 
 ```json
 "appStore": {
@@ -365,12 +394,16 @@ Only the cards move in a rows video, so each frame is blended from layers drawn 
 }
 ```
 
-How a card rises comes from your SVG:
+The file is built the same way as for rows. What each part does as a card rises:
 
-- **What is drawn through the mask** fades in with its card, after a moment as a faint relief.
-- **Filters** grow with the card: `feOffset` and `feDropShadow` offsets from zero, blurs from a fifth of their size. Put a drop shadow on a group around the masked art and it lengthens as the card lifts.
-- **Drawn on top, inside one card**: comes up with that card.
-- **Everything else**: the surface, which stays put.
+| In your SVG | As the card rises |
+|---|---|
+| Art drawn through the mask | Fades in with its card, after a moment as a faint relief. |
+| A filter, such as a drop shadow on a group around the masked art | Grows with the card: `feOffset` and `feDropShadow` offsets start at zero and blurs at a fifth of their size, so the shadow lengthens as the card lifts. |
+| Shapes on top, inside one card | Come up with that card. |
+| Everything else | Is the surface, and stays still. |
+
+A file with a shadow that grows:
 
 ```svg
 <rect width="3840" height="1646" fill="#FFC312"/>
