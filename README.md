@@ -10,6 +10,12 @@ Run it as a CLI, from Node, or as an [Expo config plugin](#expo-config-plugin) o
   <img src="docs/preview-tvos-assets.webp" alt="Apple TV Home Screen with an app focused: its generated Top Shelf image, a globe over a dark background with a yellow swoosh, fills the top of the screen above its generated parallax app icon" width="100%">
 </p>
 
+<p align="center">
+  <img src="docs/row-artwork.webp" alt="The six example row artwork files rendered as 21:9 headers: dots, pills, honeycomb, tiles, screens and diamonds" width="100%">
+</p>
+
+App Store headers from the six [row artwork](#row-artwork) examples.
+
 ## Quick start
 
 ```bash
@@ -23,8 +29,6 @@ That writes a timestamped zip to your Desktop:
 | `Images.xcassets/` | 42 files: tvOS brand assets, the iOS app icon, the splash logo and color |
 | `icon.png` | The flattened 1024x1024 icon |
 | `preview.html` | A contact sheet of everything generated. Open it first: see [preview.html](#previewhtml) |
-
-Each run gets its own zip, so nothing is overwritten.
 
 ## Install
 
@@ -170,8 +174,6 @@ Regenerate everything on each `expo prebuild`, for tvOS (`EXPO_TV=1`) and iOS:
 ```
 
 There's no `icon` prop here: with art for both layers, the plugin assembles the icon. Props are the **Plugin** column of the [options table](#options), with paths relative to the project root. Anything else goes through `config`, a JSON config file merged under the props.
-
-Install it as a dev dependency (`npm i -D tvos-assets`).
 
 - `EXPO_TV=1 expo prebuild` writes `AppIcon.brandassets` (both imagestacks and both Top Shelf images) into `ios/<project>/Images.xcassets/` and sets the tvOS `Info.plist` icon and Top Shelf keys.
 - `expo prebuild` writes the iOS `AppIcon.appiconset` with its light, dark and tinted icons.
@@ -338,8 +340,6 @@ Design at 3840x1646 (the header) and export SVG. Each rule is checked, and a fil
 | `5-screens.svg` | 16:9 screens | Scan lines as a `pattern` in the cards' fill | `rows` |
 | `6-diamonds.svg` | diamonds | The mark pressed into every card through a `pattern` | `rise` |
 
-<img src="docs/row-artwork.webp" alt="The six example row artwork files rendered as 21:9 headers: dots, pills, honeycomb, tiles, screens and diamonds" width="100%">
-
 Row-motion videos are fast: only the cards move, so each frame is blended from layers drawn once, several frames at a time. A 20 s 4K header takes about 30 s on an M1 Max. Art the blend can't reproduce exactly is drawn in full each frame instead.
 
 ### Cards that rise
@@ -481,13 +481,6 @@ tvos-assets --icon ./icon.png --background ./bg.png --color "#F39C12" \
 # Straight into an Xcode project, tvOS only
 tvos-assets --icon ./icon.svg --background ./bg.png --color "#1C1C1E" \
   --out-dir ios/MyApp --platforms tvos --brand-name AppIconTV
-
-# Start a config file, then run with no flags
-tvos-assets --init && tvos-assets
-
-# See what a run would do
-tvos-assets --config ./brand.json --dry-run
-tvos-assets --config ./brand.json --print-config
 ```
 
 [`examples/tomotv`](examples/tomotv) is a complete real project: TomoTV's art and config, with everything it generates committed.
