@@ -43,5 +43,11 @@
         "front": { "source": "icon", "imagePath": "./brand/layer-front.svg" }
       }
     }
+  },
+  "appStore": {
+    "enabled": true,
+    "header": { "source": "../row-artwork/3-honeycomb.svg" },
+    "searchResults": { "source": "../row-artwork/3-honeycomb.svg" },
+    "universal": { "source": "../row-artwork/3-honeycomb.svg" }
   }
 }

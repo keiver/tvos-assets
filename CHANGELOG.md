@@ -2,13 +2,22 @@
 
 ## [Unreleased]
 
+- fix(app-store): the H.264 search results video is written at 3744x2496, not 3840x2560. At
+  3840x2560 the file was H.264 Level 6.0, and Apple's hardware decoder played it with damaged
+  blocks. 3744x2496 fits Level 5.2 and is inside the sizes Apple accepts. The image and the ProRes
+  video stay 3840x2560, and a video made at the old size is rendered again.
 - chore(deps): archiver 8. The deprecated glob 10 no longer installs with tvos-assets.
 - docs(examples): the six files in `examples/row-artwork/` are redrawn, each built on one feature
   of row artwork: the light and mark through the mask, a mark and a blinking live dot riding a
   card, a shadow filter for rising cards, a band of light animated through the mask, scan lines
   as a pattern in the cards' fill, and the mark pressed into every card through a pattern.
-- docs(readme): the row artwork sheet sits under the hero image, and the examples have a table of
-  what each file shows.
+- docs(examples): `examples/honeycomb` replaces `examples/tomotv`: five SVGs, a config with a file
+  for each of the three icon layers, and its generated catalog. `examples/tvos-assets.config.json`
+  now holds every config key, the App Store ones included.
+- docs(readme): the opening screenshot is the honeycomb example on the Apple TV Home Screen. Row
+  artwork and rising cards are explained from what the video shows, with a sample file and a
+  command that runs from a clone. The full key list and the generated file tree moved out of the
+  readme, to the example config and `--dry-run`.
 
 ## [1.11.0] - 2026-10-24
 - feat(mark): one mark over the Top Shelf and the App Store, scenes draw and animate it (#19)

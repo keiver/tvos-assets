@@ -183,7 +183,7 @@ Each prebuild rewrites the folders it owns (`AppIcon.brandassets`, `AppIcon.appi
 
 ### Splash screen
 
-`expo-splash-screen` deletes and rewrites `SplashScreenLogo.imageset` and `SplashScreenBackground.colorset` in its dangerous mod. The plugin writes both in a finalized mod, which Expo runs after every dangerous mod, so its splash is the one in the build wherever the two sit in the plugin list. Keep `expo-splash-screen` for the launch storyboard and `Info.plist`; its `image` and `imageWidth` no longer pick the logo.
+Set the splash logo and color with the plugin's `splash` prop. Keep `expo-splash-screen` for the launch storyboard and `Info.plist`, but its `image` and `imageWidth` no longer pick the logo: the plugin writes `SplashScreenLogo.imageset` and `SplashScreenBackground.colorset` after `expo-splash-screen` does, wherever the two sit in the plugin list.
 
 ```json
 "splash": {
@@ -203,9 +203,9 @@ Each prebuild rewrites the folders it owns (`AppIcon.brandassets`, `AppIcon.appi
 | `idioms` | `splashScreen.logo.idioms` | `universal`, `tv` | One entry per device type, each with `size`, `scales`, `image` and `darkImage`; unset keys fall back to the ones above. |
 | `backgroundColor`, `darkBackgroundColor` | `splashScreen.background` | `color`, `darkColor` | Splash colors on every device. `darkBackgroundColor` defaults to `backgroundColor`. |
 
-Device types are the asset catalog idioms: `universal`, `iphone`, `ipad`, `tv` and `mac`. `universal` is the image every device falls back to, so it is always written; `tv` is on by default. An entry without `scales` gets the ones Apple's [HIG](https://developer.apple.com/design/human-interface-guidelines/images) lists for the device: iPhone 2x and 3x, iPad 2x, Mac and Apple TV 1x and 2x, and `universal` all three. A scale the device doesn't use, an unknown device type or key, or a size that isn't a whole number fails with a message naming it. 1.8's `splashScreen.logo.universal` and `splashScreen.logo.tv` still work and are read as those `idioms` entries.
+Device types are the asset catalog idioms: `universal`, `iphone`, `ipad`, `tv` and `mac`. `universal` is the image every device falls back to, so it is always written; `tv` is on by default. An entry without `scales` gets the ones Apple's [HIG](https://developer.apple.com/design/human-interface-guidelines/images) lists for the device: iPhone 2x and 3x, iPad 2x, Mac and Apple TV 1x and 2x, and `universal` all three. A scale the device doesn't use, an unknown device type or key, or a size that isn't a whole number fails with a message naming it.
 
-The launch storyboard `expo-splash-screen` writes centers the image view with no size constraint.
+`splashScreen.logo.universal` and `splashScreen.logo.tv` from 1.8 still work and are read as those `idioms` entries.
 
 ## App icons
 
@@ -217,7 +217,7 @@ The launch storyboard `expo-splash-screen` writes centers the image view with no
 - **Dark**: the icon on transparency (`--icon-dark`, or derived); iOS draws the dark backdrop.
 - **Tinted**: a grayscale icon on transparency (`--icon-tinted`, or derived); iOS applies the user's tint.
 
-The derived ones suit most marks. Supply your own when the icon loses contrast in grayscale or needs a brighter dark version.
+Supply your own when the icon loses contrast in grayscale or needs a brighter dark version.
 
 ### Parallax layers
 
@@ -228,16 +228,13 @@ tvos-assets --icon icon.svg --background bg.png --color "#1C1C1E" \
   --layer-front ./layer-front.svg --layer-middle ./layer-middle.svg
 ```
 
-Or per stack in the config file (`brandAssets.<stack>.layers.<layer>.imagePath`), or with the plugin's `layers` prop. Export every layer from the **same square artboard** as the icon and they stay aligned: every layer gets the same placement and scale. A common split is highlights on Front, the main shape on Middle, and the background on Back. Point at the imagestack in `preview.html` to check the depth before you build.
+Or per stack in the config file (`brandAssets.<stack>.layers.<layer>.imagePath`), or with the plugin's `layers` prop. Export every layer from the same square artboard as the icon and they stay aligned: every layer gets the same placement and scale. A common split is highlights on Front, the main shape on Middle, and the background on Back. Point at the imagestack in `preview.html` to check the depth before you build.
 
 ### Sizing the mark
 
 The scale applies to your visible artwork, not to the artboard around it. tvos-assets first trims the icon to the square its artwork fills, so `--ios-icon-scale 0.8` means the mark covers 80% of the icon whatever padding your file has.
 
-| | Default | Why |
-| --- | --- | --- |
-| `--ios-icon-scale` | `0.8` | Apple's icon grid puts the main shape at about 80% of the canvas. |
-| `--tv-icon-scale` | `0.75` | tvOS wants a 10-15% safe margin on each layer, because a focused icon grows and its layers shift. 0.75 leaves 12.5% a side. |
+The defaults are `0.8` for `--ios-icon-scale` and `0.75` for `--tv-icon-scale`. A focused tvOS icon grows and its layers shift, and 0.75 leaves 12.5% a side for that.
 
 One trim box is measured per run and used for every size and every layer, which keeps the layers registered. The splash logo isn't affected.
 
@@ -261,12 +258,12 @@ With `--app-store`, tvos-assets also writes the creative assets App Store Connec
 | Placement | Image | Video | Default |
 |---|---|---|---|
 | Product page header | `header.png` 3840x1646 | `header.mp4`, 5-30 s | on |
-| Search results | `search-results.png` 3840x2560 | `search-results.mp4`, 5-30 s | on |
+| Search results | `search-results.png` 3840x2560 | `search-results.mp4` 3744x2496, 5-30 s | on |
 | Universal (header and search results in one) | `universal.png` 5244x2950 | none | on |
 | In-App Event card | `event-card.png` 3840x2160 | `event-card.mp4`, 15-30 s | off, needs `source` |
 | In-App Event details | `event-details.png` 2160x3840 | `event-details.mp4`, 15-30 s | off, needs `source` |
 
-Each placement in App Store Connect takes one image or one video. Images are opaque PNGs. Videos are written when a placement has `animate` or a recording: H.264 High (libx264, steady quality across the loop point) with AAC audio, or ProRes 422 HQ in `.mov` with `video.codec: "prores"` (VideoToolbox on a Mac). Upload the files in App Store Connect under Header and Search Results, or to the Asset Library: see Apple's [App Store asset best practices and resources](https://developer.apple.com/app-store/asset-best-practices/).
+Each placement in App Store Connect takes one image or one video. Images are opaque PNGs. Videos are written when a placement has `animate` or a recording: H.264 High (libx264, steady quality across the loop point) with AAC audio, or ProRes 422 HQ in `.mov` with `video.codec: "prores"` (VideoToolbox on a Mac). The H.264 search results video is 3744x2496, inside the 1920x1280 to 3840x2560 Apple's [specifications](https://developer.apple.com/help/app-store-connect/reference/app-information/creative-assets-specifications/) accept: at 3840x2560 the file is H.264 Level 6.0, which Apple's hardware decoder plays with damaged blocks. Upload the files in App Store Connect under Header and Search Results, or to the Asset Library: see Apple's [App Store asset best practices and resources](https://developer.apple.com/app-store/asset-best-practices/).
 
 By default, each image is your backdrop (`--app-store-background`, else `--background`) with the mark (`--mark`, else the icon), or `--app-store-center` art such as a wordmark, centred in the safe area from Apple's templates. Each placement can have its own:
 
@@ -463,7 +460,7 @@ An SVG that already carries its own `<animate>` tags needs no `elements`: `anima
 | Every animation's `dur` divides `loop` | So the last frame runs into the first. |
 | No `<text>`, no `<script>`, no `<image>` linking outside the file, no CSS `@keyframes` | Fonts and scripts differ per machine; a CSS animation's length cannot be checked against the loop. |
 
-Chrome hands over a 3840x1646 frame in about half a second, four pages at a time: the 20 s header and search results videos together take about 6.5 minutes on an M1 Max, and the three stills 3 s.
+Chrome hands over a 3840x1646 frame in about half a second, four pages at a time: the 20 s header and search results videos together take about 6.5 minutes on an M1 Max, and the three stills 3 s. [`examples/scene-artwork/fireflies.svg`](examples/scene-artwork/fireflies.svg) is the scene the config above animates: six lights in a `<g id="lights">`.
 
 ### Recordings
 
@@ -481,7 +478,7 @@ Point `header.video` or `searchResults.video` at a recording (`.mov`, `.mp4` or 
 "appStore": { "enabled": true, "video": { "audio": "./store/music.mp3", "audioStart": 30, "audioEnd": 90 } }
 ```
 
-App Store videos play muted; people can unmute the product page header, but not search results.
+App Store videos play muted; people can unmute the product page header, but not search results ([Apple's specifications](https://developer.apple.com/help/app-store-connect/reference/app-information/creative-assets-specifications/)).
 
 ## Programmatic API
 
@@ -513,17 +510,12 @@ const { warnings } = await generateAssets(config, "./out/Images.xcassets", {
 
 ## Examples
 
-```bash
-# A dark mode color and a circular icon
-tvos-assets --icon ./icon.png --background ./bg.png --color "#F39C12" \
-  --dark-color "#7A4E09" --icon-border-radius 512
-
-# Straight into an Xcode project, tvOS only
-tvos-assets --icon ./icon.svg --background ./bg.png --color "#1C1C1E" \
-  --out-dir ios/MyApp --platforms tvos --brand-name AppIconTV
-```
-
-[`examples/honeycomb`](examples/honeycomb) is a complete project: five SVGs, a config with a separate file for each of the three icon layers, and everything it generates committed.
+| Folder | What is in it |
+|---|---|
+| [`examples/honeycomb`](examples/honeycomb) | A complete project: five SVGs, a config with a separate file for each of the three icon layers, and everything it generates. |
+| [`examples/row-artwork`](examples/row-artwork) | Six [row artwork](#row-artwork) files for App Store images and videos. |
+| [`examples/scene-artwork`](examples/scene-artwork) | `fireflies.svg`, a [scene](#scene-artwork) with six lights in a `<g id="lights">`. |
+| [`examples/tvos-assets.config.json`](examples/tvos-assets.config.json) | Every config key in one file. |
 
 ## Input requirements
 
@@ -549,75 +541,11 @@ Generated names have to match what your project references. The defaults fit a s
 
 The Expo plugin sets the `Info.plist` keys for you. In a plain Xcode project, set them yourself, add the generated `Images.xcassets` to your target (or write into the existing one with `--out-dir`), and check its target membership.
 
-<details>
-<summary><strong>Generated files</strong> (44 in a default run)</summary>
-
-21 `Contents.json`, 21 PNGs, `icon.png` and `preview.html`:
-
-```
-tvos-assets-YYYYMMDD-HHmmss.zip
-├── icon.png                                     (1024x1024, icon on background)
-├── preview.html                                 (contact sheet)
-└── Images.xcassets/
-    ├── Contents.json
-    ├── AppIcon.brandassets/
-    │   ├── Contents.json
-    │   ├── App Icon.imagestack/
-    │   │   ├── Contents.json
-    │   │   ├── Front.imagestacklayer/
-    │   │   │   ├── Contents.json
-    │   │   │   └── Content.imageset/
-    │   │   │       ├── Contents.json
-    │   │   │       ├── front@1x.png             (400x240)
-    │   │   │       └── front@2x.png             (800x480)
-    │   │   ├── Middle.imagestacklayer/
-    │   │   │   ├── Contents.json
-    │   │   │   └── Content.imageset/
-    │   │   │       ├── Contents.json
-    │   │   │       ├── middle@1x.png            (400x240)
-    │   │   │       └── middle@2x.png            (800x480)
-    │   │   └── Back.imagestacklayer/
-    │   │       ├── Contents.json
-    │   │       └── Content.imageset/
-    │   │           ├── Contents.json
-    │   │           ├── back@1x.png              (400x240, opaque)
-    │   │           └── back@2x.png              (800x480, opaque)
-    │   ├── App Icon - App Store.imagestack/
-    │   │   ├── Contents.json
-    │   │   ├── Front.imagestacklayer/…/front@1x.png    (1280x768)
-    │   │   ├── Middle.imagestacklayer/…/middle@1x.png  (1280x768)
-    │   │   └── Back.imagestacklayer/…/back.png         (1280x768, opaque)
-    │   ├── Top Shelf Image.imageset/
-    │   │   ├── Contents.json
-    │   │   ├── top@1x.png                       (1920x720, opaque)
-    │   │   └── top@2x.png                       (3840x1440, opaque)
-    │   └── Top Shelf Image Wide.imageset/
-    │       ├── Contents.json
-    │       ├── wide@1x.png                      (2320x720, opaque)
-    │       └── wide@2x.png                      (4640x1440, opaque)
-    ├── AppIcon.appiconset/
-    │   ├── Contents.json
-    │   ├── icon-1024.png                        (1024x1024, opaque, light)
-    │   ├── icon-1024-dark.png                   (1024x1024, transparent, dark)
-    │   └── icon-1024-tinted.png                 (1024x1024, grayscale, tinted)
-    ├── SplashScreenLogo.imageset/
-    │   ├── Contents.json
-    │   ├── 200-icon@1x.png                      (200px)
-    │   ├── 200-icon@2x.png                      (400px)
-    │   ├── 200-icon@3x.png                      (600px)
-    │   ├── 200-icon-tv@1x.png                   (200px, tv)
-    │   └── 200-icon-tv@2x.png                   (400px, tv)
-    └── SplashScreenBackground.colorset/
-        └── Contents.json                        (light and dark colors)
-```
-
-Front and Middle are the icon on transparency; Back and the Top Shelf images are opaque, as tvOS requires. `--platforms ios` drops `AppIcon.brandassets`, `--platforms tvos` drops `AppIcon.appiconset`, and `--no-splash` drops the splash assets. `--dry-run` lists the exact set.
-
-</details>
+A default run writes 44 files: 21 `Contents.json`, 21 PNGs, `icon.png` and `preview.html`. `--platforms ios` drops `AppIcon.brandassets`, `--platforms tvos` drops `AppIcon.appiconset`, and `--no-splash` drops the splash assets. `--dry-run` lists the exact set, and [`examples/honeycomb/output`](examples/honeycomb/output) is one to browse.
 
 ## Configuration file
 
-Every section is optional. Name the file `tvos-assets.config.json` in your project root and the CLI finds it. Keys and defaults are in the [options table](#options); [`examples/tvos-assets.config.json`](examples/tvos-assets.config.json) is a complete annotated example.
+Every section is optional. Name the file `tvos-assets.config.json` in your project root and the CLI finds it. Keys and defaults are in the [options table](#options), and [`examples/tvos-assets.config.json`](examples/tvos-assets.config.json) shows every key in one file (its paths are placeholders).
 
 ```json
 {
@@ -630,121 +558,7 @@ Every section is optional. Name the file `tvos-assets.config.json` in your proje
 }
 ```
 
-`tvos-assets --init` writes this for you, with `$schema` set for autocompletion and validation in your editor.
-
-<details>
-<summary><strong>Every key</strong></summary>
-
-```json
-{
-  "$schema": "./node_modules/tvos-assets/schema.json",
-  "inputs": {
-    "iconImage": "./icon.png",
-    "backgroundImage": "./background.png",
-    "backgroundColor": "#B43939",
-    "darkBackgroundColor": "#5A1C1C",
-    "iconBorderRadius": 80,
-    "iconDarkImage": "./icon-dark.svg",
-    "iconTintedImage": "./icon-tinted.svg"
-  },
-  "output": {
-    "directory": "./output",
-    "mode": "zip"
-  },
-  "brandAssets": {
-    "name": "AppIcon",
-    "iconScale": 0.75,
-    "appIconSmall": {
-      "enabled": true,
-      "name": "App Icon",
-      "size": { "width": 400, "height": 240 },
-      "scales": ["1x", "2x"],
-      "layers": {
-        "front": { "source": "icon", "imagePath": "./layer-front.svg" },
-        "middle": { "source": "icon", "imagePath": "./layer-middle.svg" },
-        "back": { "source": "background" }
-      }
-    },
-    "appIconLarge": {
-      "enabled": true,
-      "name": "App Icon - App Store",
-      "size": { "width": 1280, "height": 768 },
-      "scales": ["1x"],
-      "layers": {
-        "front": { "source": "icon" },
-        "middle": { "source": "icon" },
-        "back": { "source": "background" }
-      }
-    },
-    "topShelfImage": {
-      "enabled": true,
-      "name": "Top Shelf Image",
-      "size": { "width": 1920, "height": 720 },
-      "scales": ["1x", "2x"],
-      "filePrefix": "top"
-    },
-    "topShelfImageWide": {
-      "enabled": true,
-      "name": "Top Shelf Image Wide",
-      "size": { "width": 2320, "height": 720 },
-      "scales": ["1x", "2x"],
-      "filePrefix": "wide"
-    }
-  },
-  "iosIcon": {
-    "enabled": true,
-    "name": "AppIcon",
-    "iconScale": 0.8
-  },
-  "splashScreen": {
-    "logo": {
-      "enabled": true,
-      "name": "SplashScreenLogo",
-      "baseSize": 200,
-      "filePrefix": "200-icon",
-      "idioms": {
-        "universal": { "scales": ["1x", "2x", "3x"] },
-        "tv": { "scales": ["1x", "2x"] }
-      }
-    },
-    "background": {
-      "enabled": true,
-      "name": "SplashScreenBackground",
-      "universal": { "light": "#B43939", "dark": "#5A1C1C" },
-      "tv": { "light": "#B43939", "dark": "#5A1C1C" }
-    }
-  },
-  "appStore": {
-    "enabled": true,
-    "iconScale": 0.8,
-    "backgroundImage": "./store-bg.png",
-    "centerImage": "./wordmark.svg",
-    "header": { "enabled": true, "center": true, "source": "./artwork.svg", "animate": { "rows": 20 } },
-    "searchResults": { "enabled": true, "center": true, "video": "./tour.mov" },
-    "universal": { "enabled": true, "center": true },
-    "eventCard": { "enabled": false, "center": true },
-    "eventDetails": { "enabled": false, "center": true },
-    "video": { "fps": 30, "codec": "h264", "audio": "./music.mp3", "audioStart": 30, "audioEnd": 90 }
-  },
-  "xcassetsMeta": {
-    "author": "xcode",
-    "version": 1
-  }
-}
-```
-
-</details>
-
-### About `$schema`
-
-`schema.json` ships in the package, so `$schema` always points at a local file: it matches the version you installed and works offline. `--init` picks the path for how you installed tvos-assets:
-
-| Installed as | `$schema` | Why |
-|---|---|---|
-| Project dependency | `./node_modules/tvos-assets/schema.json` | Works for everyone who clones the repo and follows upgrades. In a monorepo it walks up to find it. |
-| Global or `npx` | `./tvos-assets.schema.json` | There's no stable local copy, so `--init` copies the schema next to your config. |
-
-The tool itself never reads `$schema`; it's for your editor.
+`tvos-assets --init` writes this for you. `$schema` gives your editor autocompletion and validation; the tool never reads it. [`schema.json`](schema.json) ships in the package, so `--init` points at `./node_modules/tvos-assets/schema.json` in a project, and for a global or `npx` install copies the schema next to your config as `./tvos-assets.schema.json`.
 
 ## CI and build scripts
 
@@ -770,13 +584,7 @@ In Expo projects, use the [config plugin](#expo-config-plugin) instead: it runs 
 <details>
 <summary><strong>Troubleshooting</strong></summary>
 
-**"Icon image is too small."** Raster icons need 1024x1024. Export a bigger PNG or use an SVG.
-
-**Top Shelf looks soft.** Top Shelf Wide @2x is 4640x1440; a smaller background gets upscaled. Use a bigger background or an SVG.
-
 **A config value seems ignored.** Run `tvos-assets --print-config`. A flag beats `--set`, which beats the config file.
-
-**A `--set` path is rejected.** The path doesn't exist; the error lists the keys that do.
 
 **Xcode doesn't show the icon.** The bundle name must match `ASSETCATALOG_COMPILER_APPICON_NAME` on that target, and the catalog must be in the target. See [Wiring the assets up in Xcode](#wiring-the-assets-up-in-xcode).
 
@@ -785,10 +593,6 @@ In Expo projects, use the [config plugin](#expo-config-plugin) instead: it runs 
 **The plugin made iOS icons instead of tvOS ones.** Run `EXPO_TV=1 expo prebuild`.
 
 **App Store videos fail.** Install ffmpeg (`brew install ffmpeg`) or set `FFMPEG_PATH`.
-
-**sharp fails to install.** See the [sharp installation guide](https://sharp.pixelplumbing.com/install).
-
-**The output folder isn't writable.** It's checked before any work starts; check the permissions of its nearest existing parent.
 
 </details>
 
