@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+- chore(deps): archiver 8. The deprecated glob 10 no longer installs with tvos-assets.
+- docs(examples): the six files in `examples/row-artwork/` are redrawn, each built on one feature
+  of row artwork: the light and mark through the mask, a mark and a blinking live dot riding a
+  card, a shadow filter for rising cards, a band of light animated through the mask, scan lines
+  as a pattern in the cards' fill, and the mark pressed into every card through a pattern.
+- docs(readme): the row artwork sheet sits under the hero image, and the examples have a table of
+  what each file shows.
+
 ## [1.11.0] - 2026-10-24
 - feat(mark): one mark over the Top Shelf and the App Store, scenes draw and animate it (#19)
 
