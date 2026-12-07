@@ -1,9 +1,6 @@
 # dependencies
 node_modules/
 
-# licensed music the TomoTV example's videos embed; supply your own track
-examples/tomotv/brand/music.mp3
-
 # build output
 dist/
 
@@ -38,5 +35,5 @@ yarn-error.*
 # claude code
 .claude/
 
-# generated sample output (see examples/tomotv/output for the committed one)
+# generated sample output (see examples/honeycomb/output for the committed one)
 /output/

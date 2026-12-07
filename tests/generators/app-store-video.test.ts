@@ -25,7 +25,7 @@ import { expandScene } from "../../src/utils/svg-scene";
 import { RAISED_SVG, ROW_SVG } from "../fixtures/row-artwork";
 import { readFileSync } from "node:fs";
 
-const SCENE_SVG = readFileSync(join(__dirname, "../../examples/scene-artwork/fireflies.svg"), "utf8");
+const SCENE_SVG = readFileSync(join(__dirname, "../fixtures/fireflies.svg"), "utf8");
 
 const TMP = join(__dirname, "../../.test-tmp-app-store-video");
 
