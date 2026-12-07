@@ -18,6 +18,7 @@ import {
   recordingFilter,
   rowOffset,
   videoAssets,
+  videoSize,
 } from "../../src/generators/app-store-video";
 import { risePhase, riseTiming } from "../../src/utils/rise-frames";
 import { openSceneBrowser } from "../../src/utils/scene-browser";
@@ -25,7 +26,7 @@ import { expandScene } from "../../src/utils/svg-scene";
 import { RAISED_SVG, ROW_SVG } from "../fixtures/row-artwork";
 import { readFileSync } from "node:fs";
 
-const SCENE_SVG = readFileSync(join(__dirname, "../fixtures/fireflies.svg"), "utf8");
+const SCENE_SVG = readFileSync(join(__dirname, "../../examples/scene-artwork/fireflies.svg"), "utf8");
 
 const TMP = join(__dirname, "../../.test-tmp-app-store-video");
 
@@ -40,7 +41,7 @@ afterEach(() => {
 describe("recordingFilter", () => {
   it("fits to the canvas at a constant rate and dissolves the tail into the head", () => {
     const filter = recordingFilter({ width: 3840, height: 2560, fps: 30, end: 16, crossfade: 0.5, codec: "h264" });
-    expect(filter).toContain("[0]fps=30,scale=3840:2560:force_original_aspect_ratio=increase,crop=3840:2560,setsar=1,split=3");
+    expect(filter).toContain("[0]fps=30,scale=3744:2496:force_original_aspect_ratio=increase,crop=3744:2496,setsar=1,split=3");
     expect(filter).toContain("[h]trim=end=0.5,setpts=PTS-STARTPTS[head]");
     expect(filter).toContain("[a]trim=start=0.5:end=15.5,setpts=PTS-STARTPTS[body]");
     expect(filter).toContain("[b]trim=start=15.5:end=16,setpts=PTS-STARTPTS[tail]");
@@ -53,6 +54,23 @@ describe("recordingFilter", () => {
     expect(filter).toContain("trim=end=8");
     expect(filter).not.toContain("xfade");
     expect(filter.endsWith("format=yuv422p10le[v]")).toBe(true);
+  });
+});
+
+describe("videoSize", () => {
+  it("writes an H.264 search results video at 3744x2496, which fits Level 5.2", () => {
+    expect(videoSize(3840, 2560, "h264")).toEqual({ width: 3744, height: 2496 });
+    expect((3744 / 16) * (2496 / 16)).toBeLessThanOrEqual(36864);
+  });
+
+  it("keeps the canvas size for the header and both event videos", () => {
+    expect(videoSize(3840, 1646, "h264")).toEqual({ width: 3840, height: 1646 });
+    expect(videoSize(3840, 2160, "h264")).toEqual({ width: 3840, height: 2160 });
+    expect(videoSize(2160, 3840, "h264")).toEqual({ width: 2160, height: 3840 });
+  });
+
+  it("keeps the canvas size for ProRes", () => {
+    expect(videoSize(3840, 2560, "prores")).toEqual({ width: 3840, height: 2560 });
   });
 });
 
@@ -378,7 +396,7 @@ describeWithFfmpeg("generateAppStoreVideos (ffmpeg)", () => {
     ) as { streams: Record<string, string | number>[] };
     const video = probe.streams.find((stream) => stream.codec_type === "video");
     const audio = probe.streams.find((stream) => stream.codec_type === "audio");
-    expect(video).toMatchObject({ codec_name: "h264", profile: "High", width: 3840, height: 2560, r_frame_rate: "30/1" });
+    expect(video).toMatchObject({ codec_name: "h264", profile: "High", level: 52, width: 3744, height: 2496, r_frame_rate: "30/1" });
     expect(audio).toMatchObject({ codec_name: "aac", channels: 2, sample_rate: "48000" });
     // 7 s of frames (the last at 6.958 s) minus the 0.5 s dissolve.
     expect(Math.abs(Number(video?.nb_frames) - 194)).toBeLessThanOrEqual(2);

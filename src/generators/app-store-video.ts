@@ -33,6 +33,29 @@ function encoderArgs(codec: AppStoreVideoCodec, encoder: string): string[] {
   return args;
 }
 
+/** The most 16x16 macroblocks an H.264 frame can have at Level 5.2; a bigger frame makes the file Level 6.0. */
+const H264_LEVEL_52_MACROBLOCKS = 36864;
+
+/**
+ * The size a video is written at. An H.264 frame too big for Level 5.2 is written at the largest
+ * size of the same shape that fits: Apple's hardware decoder draws damaged blocks in Level 6.0
+ * files (measured with VideoToolbox against a software decode of the same file). Only search
+ * results is that big, 3840x2560, and it becomes 3744x2496, inside the 1920x1280 to 3840x2560
+ * Apple accepts. ProRes has no levels and keeps the canvas size.
+ */
+export function videoSize(width: number, height: number, codec: AppStoreVideoCodec): { width: number; height: number } {
+  const blocks = (w: number, h: number): number => Math.ceil(w / 16) * Math.ceil(h / 16);
+  if (codec !== "h264" || blocks(width, height) <= H264_LEVEL_52_MACROBLOCKS) return { width, height };
+  let fallback: { width: number; height: number } | undefined;
+  for (let rows = Math.floor(height / 16); rows > 0; rows--) {
+    const columns = (rows * width) / height;
+    if (Math.round(columns) * rows > H264_LEVEL_52_MACROBLOCKS) continue;
+    if (Number.isInteger(columns)) return { width: columns * 16, height: rows * 16 };
+    fallback ??= { width: Math.round(columns) * 16, height: rows * 16 };
+  }
+  return fallback ?? { width, height };
+}
+
 /** Seconds of the recording's end blended into its start, so the loop has no visible cut. */
 export const LOOP_CROSSFADE = 0.5;
 /** App Store Connect's longest creative asset video; the shortest is per placement. */
@@ -155,7 +178,8 @@ export function recordingFilter(options: {
   crossfade: number;
   codec: AppStoreVideoCodec;
 }): string {
-  const { width, height, fps, end, crossfade: c } = options;
+  const { fps, end, crossfade: c } = options;
+  const { width, height } = videoSize(options.width, options.height, options.codec);
   const pixelFormat = options.codec === "prores" ? "yuv422p10le" : "yuv420p";
   const fit = `[0]fps=${fps},scale=${width}:${height}:force_original_aspect_ratio=increase,crop=${width}:${height},setsar=1`;
   const convert = `scale=out_color_matrix=bt709:out_range=tv,format=${pixelFormat}[v]`;
@@ -342,7 +366,9 @@ async function encodeFrames(options: FrameVideo, frame: (t: number) => Promise<B
   const frames = Math.round(seconds * fps);
   const pixelFormat = options.codec === "prores" ? "yuv422p10le" : "yuv420p";
   const sound = await soundtrack(options.ffmpeg, options.audio, 1, frames / fps, options.audioWindow);
-  const filter = [`[0:v]scale=out_color_matrix=bt709:out_range=tv:sws_dither=ed,format=${pixelFormat}[v]`, sound.filter].filter(Boolean).join(";");
+  const size = videoSize(width, height, options.codec);
+  const resize = size.width === width && size.height === height ? "" : `${size.width}:${size.height}:flags=lanczos:`;
+  const filter = [`[0:v]scale=${resize}out_color_matrix=bt709:out_range=tv:sws_dither=ed,format=${pixelFormat}[v]`, sound.filter].filter(Boolean).join(";");
   const ff = spawn(
     options.ffmpeg,
     [
@@ -417,7 +443,10 @@ export async function generateAppStoreVideos(
     const placement = config.appStore[asset.placement];
     const common = { ffmpeg, encoder, output, width: asset.width, height: asset.height, fps, codec, audio, audioWindow };
     const centre = designCentre(asset, readRowArtwork(placement.source));
-    const sound = [Boolean(audio), AUDIO_CROSSFADE, audioStart ?? null, audioEnd ?? null];
+    // A written size that differs from the canvas is part of the key, so a video made at the canvas size is rendered again.
+    const size = videoSize(asset.width, asset.height, codec);
+    const resized = size.width === asset.width && size.height === asset.height ? [] : [size.width, size.height];
+    const sound = [Boolean(audio), AUDIO_CROSSFADE, audioStart ?? null, audioEnd ?? null, ...resized];
     const animate = (placement.animate ?? {}) as { rows?: number; rise?: number };
     const scene = placement.video ? undefined : sceneAnimate(placement);
     const composed = scene ? await composeScene(config, asset, mark) : undefined;
