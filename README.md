@@ -265,6 +265,8 @@ With `--app-store`, tvos-assets also writes the creative assets App Store Connec
 
 Each placement in App Store Connect takes one image or one video. Images are opaque PNGs. Videos are written when a placement has `animate` or a recording: H.264 High (libx264, steady quality across the loop point) with AAC audio, or ProRes 422 HQ in `.mov` with `video.codec: "prores"` (VideoToolbox on a Mac). The H.264 search results video is 3744x2496, inside the 1920x1280 to 3840x2560 Apple's [specifications](https://developer.apple.com/help/app-store-connect/reference/app-information/creative-assets-specifications/) accept: at 3840x2560 the file is H.264 Level 6.0, which Apple's hardware decoder plays with damaged blocks. Upload the files in App Store Connect under Header and Search Results, or to the Asset Library: see Apple's [App Store asset best practices and resources](https://developer.apple.com/app-store/asset-best-practices/).
 
+Tomo TV's [App Store page](https://apps.apple.com/us/app/tomo-tv-a-jellyfin-client/id6755077888) shows a header video made with tvos-assets.
+
 By default, each image is your backdrop (`--app-store-background`, else `--background`) with the mark (`--mark`, else the icon), or `--app-store-center` art such as a wordmark, centred in the safe area from Apple's templates. Each placement can have its own:
 
 ```json
