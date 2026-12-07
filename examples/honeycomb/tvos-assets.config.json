@@ -3,7 +3,8 @@
   "inputs": {
     "iconImage": "./brand/icon.svg",
     "backgroundImage": "./brand/background.svg",
-    "backgroundColor": "#FFC914",
+    "backgroundColor": "#121214",
+    "darkBackgroundColor": "#050506",
     "iconBorderRadius": 0
   },
   "output": {

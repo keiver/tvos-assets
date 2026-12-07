@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="4640" height="1440" viewBox="0 0 4640 1440" fill="none">
 <title>Single cell: calculated edge honeycomb background</title>
-<defs><radialGradient id="background-ground" cx="2320" cy="670" r="2800" gradientUnits="userSpaceOnUse" gradientTransform="translate(0 335) scale(1 .5)"><stop stop-color="#FFCD22"/><stop offset=".65" stop-color="#FFC51A"/><stop offset="1" stop-color="#F4B315"/></radialGradient>
-<linearGradient id="background-face" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#FFE078"/><stop offset=".55" stop-color="#FFD75B"/><stop offset="1" stop-color="#FFD047"/></linearGradient>
-<filter id="background-shadow" x="-1200" y="-1200" width="7040" height="3840" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="10"/><feOffset dy="14" result="blurred-shadow"/><feFlood flood-color="#946000" flood-opacity=".25"/><feComposite in2="blurred-shadow" operator="in"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+<defs><radialGradient id="background-ground" cx="2320" cy="670" r="2800" gradientUnits="userSpaceOnUse" gradientTransform="translate(0 335) scale(1 .5)"><stop stop-color="#232326"/><stop offset=".65" stop-color="#121214"/><stop offset="1" stop-color="#050506"/></radialGradient>
+<linearGradient id="background-face" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#4A4A4F"/><stop offset=".3" stop-color="#1D1D20"/><stop offset=".55" stop-color="#333337"/><stop offset="1" stop-color="#0C0C0E"/></linearGradient>
+<filter id="background-shadow" x="-1200" y="-1200" width="7040" height="3840" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="10"/><feOffset dy="14" result="blurred-shadow"/><feFlood flood-color="#000000" flood-opacity=".5"/><feComposite in2="blurred-shadow" operator="in"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
 <rect width="4640" height="1440" fill="url(#background-ground)"/>
 <g id="edge-hexagons" filter="url(#background-shadow)">
 <g id="left-hexagons" transform="translate(559 0)">
