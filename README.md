@@ -327,7 +327,16 @@ Design at 3840x1646 (the header) and export SVG. Each rule is checked, and a fil
 | No `<text>`, and no `<image>` linking outside the file | Outline text and embed images so every machine renders the same. |
 | A shape may hold one `<animate attributeName values dur>` whose `dur` divides the loop | Videos play it; stills show its first value. |
 
-[`examples/row-artwork/`](examples/row-artwork) has six files that pass, one per card shape: circles, rounded rects, hexagons, path tiles, 16:9 screens under a vignette, and diamonds.
+[`examples/row-artwork/`](examples/row-artwork) has six files that pass, one per card shape, each built on one of the features above:
+
+| File | Cards | What it shows | Made for |
+|---|---|---|---|
+| `1-dots.svg` | circles | The light and the mark drawn through the mask | `rows` |
+| `2-pills.svg` | rounded rects | The mark and a live dot riding one card, the dot blinking with `<animate>` | `rows` |
+| `3-honeycomb.svg` | hexagons | A shadow filter on the group around the masked art | `rise` |
+| `4-tiles.svg` | path tiles | A band of light animated through the mask | `rows` |
+| `5-screens.svg` | 16:9 screens | Scan lines as a `pattern` in the cards' fill | `rows` |
+| `6-diamonds.svg` | diamonds | The mark pressed into every card through a `pattern` | `rise` |
 
 <img src="docs/row-artwork.webp" alt="The six example row artwork files rendered as 21:9 headers: dots, pills, honeycomb, tiles, screens and diamonds" width="100%">
 
