@@ -1,0 +1,46 @@
+{
+  "$schema": "../../schema.json",
+  "inputs": {
+    "iconImage": "./brand/icon.svg",
+    "backgroundImage": "./brand/background.svg",
+    "backgroundColor": "#FFC914",
+    "iconBorderRadius": 0
+  },
+  "output": {
+    "directory": "./output",
+    "mode": "dir"
+  },
+  "brandAssets": {
+    "iconScale": 0.5,
+    "topShelfImage": { "iconScale": 0.75 },
+    "topShelfImageWide": { "iconScale": 0.75 },
+    "appIconSmall": {
+      "enabled": true,
+      "name": "App Icon",
+      "size": { "width": 400, "height": 240 },
+      "scales": ["1x", "2x"],
+      "layers": {
+        "back": {
+          "source": "background",
+          "imagePath": "./brand/layer-back.svg"
+        },
+        "middle": { "source": "icon", "imagePath": "./brand/layer-middle.svg" },
+        "front": { "source": "icon", "imagePath": "./brand/layer-front.svg" }
+      }
+    },
+    "appIconLarge": {
+      "enabled": true,
+      "name": "App Icon - App Store",
+      "size": { "width": 1280, "height": 768 },
+      "scales": ["1x"],
+      "layers": {
+        "back": {
+          "source": "background",
+          "imagePath": "./brand/layer-back.svg"
+        },
+        "middle": { "source": "icon", "imagePath": "./brand/layer-middle.svg" },
+        "front": { "source": "icon", "imagePath": "./brand/layer-front.svg" }
+      }
+    }
+  }
+}

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024" fill="none">
+<title>Back layer: opaque gold surface</title>
+<defs><radialGradient id="icon-ground" cx="512" cy="470" r="740" gradientUnits="userSpaceOnUse"><stop stop-color="#FFCF2D"/><stop offset=".65" stop-color="#FFC51B"/><stop offset="1" stop-color="#F4B113"/></radialGradient></defs>
+<rect id="gold-surface" width="1024" height="1024" fill="url(#icon-ground)"/>
+</svg>
