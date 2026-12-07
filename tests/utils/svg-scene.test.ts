@@ -3,7 +3,7 @@ import { join } from "node:path";
 import type { SceneAnimation } from "../../src/types";
 import { animateTag, expandScene, markCrop, parseSelect, parseViewBox, placeMark, sceneDocument, sceneElements, sceneRules, scenePhase, selectElements } from "../../src/utils/svg-scene";
 
-const EXAMPLE = readFileSync(join(__dirname, "../fixtures/fireflies.svg"), "utf8");
+const EXAMPLE = readFileSync(join(__dirname, "../../examples/scene-artwork/fireflies.svg"), "utf8");
 
 // Two lights in a group, a moon on its own, and a circle in defs that no tag selector may reach.
 const SMALL = `<?xml version="1.0" encoding="UTF-8"?>

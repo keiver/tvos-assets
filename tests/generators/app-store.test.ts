@@ -309,7 +309,7 @@ describe("appStore config", () => {
   });
 });
 
-const SCENE_SVG = readFileSync(join(__dirname, "../fixtures/fireflies.svg"), "utf8");
+const SCENE_SVG = readFileSync(join(__dirname, "../../examples/scene-artwork/fireflies.svg"), "utf8");
 const breathe = { select: "#lights g", attributeName: "opacity", values: "0.35;1;0.35", dur: 4, stagger: true };
 
 function writeScene(): string {
