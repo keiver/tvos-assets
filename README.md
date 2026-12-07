@@ -7,14 +7,10 @@ tvos-assets writes the `Images.xcassets` catalog Xcode expects: tvOS parallax ap
 Run it as a CLI, from Node, or as an [Expo config plugin](#expo-config-plugin) on every `expo prebuild`.
 
 <p align="center">
-  <img src="docs/preview-tvos-assets.webp" alt="Apple TV Home Screen with an app focused: its generated Top Shelf image, a globe over a dark background with a yellow swoosh, fills the top of the screen above its generated parallax app icon" width="100%">
+  <img src="docs/preview-tvos-assets.webp" alt="Apple TV Home Screen with an app focused: its generated Top Shelf image, a golden hexagon on a gold honeycomb background, fills the top of the screen above its generated parallax app icon" width="100%">
 </p>
 
-<p align="center">
-  <img src="docs/row-artwork.webp" alt="The six example row artwork files rendered as 21:9 headers: dots, pills, honeycomb, tiles, screens and diamonds" width="100%">
-</p>
-
-App Store headers from the six [row artwork](#row-artwork) examples.
+The art and config are in [`examples/honeycomb`](examples/honeycomb).
 
 ## Quick start
 
@@ -48,11 +44,12 @@ tvos-assets --icon <path> --background <path> --color <hex> [options]
 
 Inputs can come from flags or from a config file. With a `tvos-assets.config.json` in the current directory, the command is just `tvos-assets`; `tvos-assets --init` writes a starter one.
 
-Later sources win:
+When the same setting is given in more than one place, the first of these that has it wins:
 
-```
-built-in defaults  ->  config file  ->  --set  ->  named flags  ->  --icon / --background / --color
-```
+1. A flag on the command line, such as `--icon` or `--dark-color`
+2. `--set`
+3. The config file
+4. The built-in default
 
 By default the output is a zip in `~/Desktop` (or `~` without a Desktop). `--out-dir` writes `Images.xcassets/` and `icon.png` straight into a folder instead; folders tvos-assets owns are rewritten and everything else in the catalog is left alone.
 
@@ -155,7 +152,7 @@ It's one file with every image embedded, so it works offline and can go straight
 - **Live parallax**: point at an imagestack and its layers separate the way tvOS moves them on focus.
 - **The App Store assets** with `--app-store`: each image with its safe area outlined, and the videos playing (they're too big to embed, so they play from the files beside the page).
 
-[`examples/tomotv/output/preview.html`](examples/tomotv/output/preview.html) is a real one, from the TomoTV app.
+[`examples/honeycomb/output/preview.html`](examples/honeycomb/output/preview.html) is one you can open from a clone.
 
 With `--out-dir` it's written beside `Images.xcassets`, so Xcode never compiles it in. `--no-preview` skips it.
 
@@ -190,6 +187,10 @@ There's no `icon` prop here: with art for both layers, the plugin assembles the 
 }
 ```
 
+Each prebuild rewrites the folders it owns (`AppIcon.brandassets`, `AppIcon.appiconset`, `SplashScreenLogo.imageset`, `SplashScreenBackground.colorset`) and leaves the rest of the catalog alone. To change your icon, replace the source files and run prebuild.
+
+`@expo/config-plugins` is an optional peer dependency; the plugin uses your app's copy, and works when tvos-assets is linked with `file:` or `link:`.
+
 ### Splash screen
 
 `expo-splash-screen` deletes and rewrites `SplashScreenLogo.imageset` and `SplashScreenBackground.colorset` in its dangerous mod. The plugin writes both in a finalized mod, which Expo runs after every dangerous mod, so its splash is the one in the build wherever the two sit in the plugin list. Keep `expo-splash-screen` for the launch storyboard and `Info.plist`; its `image` and `imageWidth` no longer pick the logo.
@@ -216,10 +217,6 @@ Device types are the asset catalog idioms: `universal`, `iphone`, `ipad`, `tv` a
 
 The launch storyboard `expo-splash-screen` writes centers the image view with no size constraint.
 
-Each prebuild rewrites the folders it owns (`AppIcon.brandassets`, `AppIcon.appiconset`, `SplashScreenLogo.imageset`, `SplashScreenBackground.colorset`) and leaves the rest of the catalog alone. To change your icon, replace the source files and run prebuild.
-
-`@expo/config-plugins` is an optional peer dependency; the plugin uses your app's copy, and works when tvos-assets is linked with `file:` or `link:`.
-
 ## App icons
 
 ### iOS light, dark and tinted (iOS 18+)
@@ -234,7 +231,7 @@ The derived ones suit most marks. Supply your own when the icon loses contrast i
 
 ### Parallax layers
 
-By default the Front and Middle layers of each tvOS imagestack both show the whole icon, and Back shows the background. For real depth, give each layer its own art:
+By default the Front and Middle layers of each tvOS imagestack both show the whole icon, and Back shows the background, so the icon looks flat on focus. To get depth, give each layer its own art:
 
 ```bash
 tvos-assets --icon icon.svg --background bg.png --color "#1C1C1E" \
@@ -279,9 +276,9 @@ With `--app-store`, tvos-assets also writes the creative assets App Store Connec
 | In-App Event card | `event-card.png` 3840x2160 | `event-card.mp4`, 15-30 s | off, needs `source` |
 | In-App Event details | `event-details.png` 2160x3840 | `event-details.mp4`, 15-30 s | off, needs `source` |
 
-Each placement in App Store Connect takes one image or one video. Images are opaque PNGs. Videos are written when a placement has `animate` or a recording.
+Each placement in App Store Connect takes one image or one video. Images are opaque PNGs. Videos are written when a placement has `animate` or a recording: H.264 High (libx264, steady quality across the loop point) with AAC audio, or ProRes 422 HQ in `.mov` with `video.codec: "prores"` (VideoToolbox on a Mac). Upload the files in App Store Connect under Header and Search Results, or to the Asset Library.
 
-Out of the box, each image is your backdrop (`--app-store-background`, else `--background`) with the mark (`--mark`, else the icon), or `--app-store-center` art such as a wordmark, centred in the safe area from Apple's templates. Each placement can have its own:
+By default, each image is your backdrop (`--app-store-background`, else `--background`) with the mark (`--mark`, else the icon), or `--app-store-center` art such as a wordmark, centred in the safe area from Apple's templates. Each placement can have its own:
 
 ```json
 "appStore": {
@@ -296,7 +293,7 @@ Apple publishes no safe area for In-App Event media, so those two need a `source
 
 ### Row artwork
 
-Give a placement a `source` (SVG or PNG) to use finished art instead. A **row artwork** SVG goes further: a wall of repeated cards (a Figma or Sketch export, say) that tvos-assets re-tiles to every canvas, so one file serves every placement, and that `animate` turns into a looping video where the rows slide one card per loop in alternating directions.
+Give a placement a `source` (SVG or PNG) and it uses that finished art instead of the backdrop and mark. **Row artwork** is an SVG of rows of one repeated card shape, such as a Figma or Sketch export. tvos-assets re-tiles it to every canvas, so one file serves every placement. With `animate`, it also writes a looping video in which the rows slide one card per loop, in alternating directions.
 
 ```json
 "appStore": {
@@ -312,7 +309,7 @@ That writes `header.png` and `header.mp4`, `search-results.png` and `search-resu
 What moves and what stays:
 
 - **Drawn through the mask** (the fill behind the cards, type seen through them): stays put while the cards slide over it.
-- **Drawn on top, inside one card** (a live dot, say): rides with that card. A row moves one card per loop, so in the last half second it hands over to the next card and the loop closes.
+- **Drawn on top, inside one card** (a live dot): rides with that card. A row moves one card per loop, so in the last half second it hands over to the next card and the loop closes.
 - **Everything else drawn on top** (a vignette, a logo across cards, anything in a transformed group): stays put.
 - **Texture that should move with the cards**, such as scan lines: put it in the cards' fill as a `pattern` with `patternUnits="userSpaceOnUse"`.
 
@@ -329,7 +326,11 @@ Design at 3840x1646 (the header) and export SVG. Each rule is checked, and a fil
 | No `<text>`, and no `<image>` linking outside the file | Outline text and embed images so every machine renders the same. |
 | A shape may hold one `<animate attributeName values dur>` whose `dur` divides the loop | Videos play it; stills show its first value. |
 
-[`examples/row-artwork/`](examples/row-artwork) has six files that pass, one per card shape, each built on one of the features above:
+[`examples/row-artwork/`](examples/row-artwork) has six files that pass, one per card shape, each built on one of the features above. Here they are as product page headers, in the table's order from the top left:
+
+<p align="center">
+  <img src="docs/row-artwork.webp" alt="The six example row artwork files rendered as 21:9 headers: dots, pills, honeycomb, tiles, screens and diamonds" width="100%">
+</p>
 
 | File | Cards | What it shows | Made for |
 |---|---|---|---|
@@ -340,11 +341,21 @@ Design at 3840x1646 (the header) and export SVG. Each rule is checked, and a fil
 | `5-screens.svg` | 16:9 screens | Scan lines as a `pattern` in the cards' fill | `rows` |
 | `6-diamonds.svg` | diamonds | The mark pressed into every card through a `pattern` | `rise` |
 
-Row-motion videos are fast: only the cards move, so each frame is blended from layers drawn once, several frames at a time. A 20 s 4K header takes about 30 s on an M1 Max. Art the blend can't reproduce exactly is drawn in full each frame instead.
+To render one from a clone, name it as a placement's `source`:
+
+```bash
+tvos-assets --icon ./icon.svg --background ./bg.png --color "#1C1C1E" --app-store \
+  --set appStore.header.source=./examples/row-artwork/1-dots.svg \
+  --set appStore.header.animate.rows=20
+```
+
+That writes `AppStore/header.png` and `AppStore/header.mp4`. For the two files made for `rise`, set `animate.rise` instead: see [Cards that rise](#cards-that-rise).
+
+Only the cards move in a rows video, so each frame is blended from layers drawn once, several frames at a time. A 20 s 4K header takes about 30 s on an M1 Max. Art the blend can't reproduce exactly is drawn in full each frame instead.
 
 ### Cards that rise
 
-`animate` with `rise` in place of `rows` makes the other video row artwork can become. The rows stay where they are. The surface is empty, and cards come up out of it and sink back a few at a time, so the only cards on screen are the ones on their way in or out. The still shows every card up.
+`animate` with `rise` in place of `rows` makes a different video from the same row artwork. The rows stay where they are. The surface is empty, and cards come up out of it and sink back a few at a time, so the only cards on screen are the ones on their way in or out. The still shows every card up.
 
 ```json
 "appStore": {
@@ -377,13 +388,13 @@ A card comes up every 10 s in a 20 or 30 s loop (once per loop in shorter ones),
 | No `<animate>` | The rise is the motion. |
 | A card's shadows stay clear of the next card | Each card is drawn by itself; with every card up, the frame has to match the still. |
 
-To put the same art on every card (a logo pressed into each one, say), fill a full-canvas shape with a `pattern` whose tile is one card spacing wide and two rows tall.
+To put the same art on every card, such as a logo pressed into each one, fill a full-canvas shape with a `pattern` whose tile is one card spacing wide and two rows tall.
 
-Cards that draw the same share their frames, so this is fast too: a 20 s 4K header takes about 40 s on an M1 Max.
+Cards that draw the same share their frames: a 20 s 4K header takes about 40 s on an M1 Max.
 
 ### Scene artwork
 
-A **scene** is an SVG played by a browser: a night sky, a wordmark on a gradient, whatever the file draws, cover-fitted to each canvas. `animate` with `loop` makes its video, and `elements` says what moves: each rule selects elements of the file and writes an `<animate>` on every one of them, in SMIL's own words. A placement without a `source` plays its backdrop (an SVG `--background`, `--app-store-background` or its own `backgroundImage`) with the mark drawn in the safe area, the same picture as its still; with a `source`, it plays that file as it is, like row artwork.
+A **scene** is an SVG played by a browser, such as a night sky or a wordmark on a gradient, cover-fitted to each canvas. `animate` with `loop` makes its video, and `elements` says what moves: each rule selects elements of the file and writes an `<animate>` on every one of them, using SMIL's attribute names. A placement without a `source` plays its backdrop (an SVG `--background`, `--app-store-background` or its own `backgroundImage`) with the mark drawn in the safe area, the same picture as its still; with a `source`, it plays that file as it is, like row artwork.
 
 ```json
 "appStore": {
@@ -419,7 +430,7 @@ An SVG that already carries its own `<animate>` tags needs no `elements`: `anima
 | Every animation's `dur` divides `loop` | So the last frame runs into the first. |
 | No `<text>`, no `<script>`, no `<image>` linking outside the file, no CSS `@keyframes` | Fonts and scripts differ per machine; a CSS animation's length cannot be checked against the loop. |
 
-Chrome hands over a 3840x1646 frame in about half a second, four pages at a time: the 20 s header and search results videos together take about 6.5 minutes on an M1 Max, and the three stills 3 s. [`examples/scene-artwork/fireflies.svg`](examples/scene-artwork/fireflies.svg) is a scene with six lights in a `<g id="lights">`.
+Chrome hands over a 3840x1646 frame in about half a second, four pages at a time: the 20 s header and search results videos together take about 6.5 minutes on an M1 Max, and the three stills 3 s.
 
 ### Recordings
 
@@ -428,8 +439,6 @@ Point `header.video` or `searchResults.video` at a recording (`.mov`, `.mp4` or 
 ```json
 "appStore": { "enabled": true, "searchResults": { "video": "./store/tour.mov" } }
 ```
-
-Videos are H.264 High (libx264, steady quality across the loop point) with AAC audio, or ProRes 422 HQ in `.mov` with `video.codec: "prores"` (VideoToolbox on a Mac).
 
 ### Music
 
@@ -440,8 +449,6 @@ Videos are H.264 High (libx264, steady quality across the loop point) with AAC a
 ```
 
 App Store videos play muted; people can unmute the product page header, but not search results.
-
-Upload the files in App Store Connect under Header and Search Results, or to the Asset Library.
 
 ## Programmatic API
 
@@ -483,7 +490,7 @@ tvos-assets --icon ./icon.svg --background ./bg.png --color "#1C1C1E" \
   --out-dir ios/MyApp --platforms tvos --brand-name AppIconTV
 ```
 
-[`examples/tomotv`](examples/tomotv) is a complete real project: TomoTV's art and config, with everything it generates committed.
+[`examples/honeycomb`](examples/honeycomb) is a complete project: five SVGs, a config with a separate file for each of the three icon layers, and everything it generates committed.
 
 ## Input requirements
 
@@ -734,7 +741,7 @@ In Expo projects, use the [config plugin](#expo-config-plugin) instead: it runs 
 
 **Top Shelf looks soft.** Top Shelf Wide @2x is 4640x1440; a smaller background gets upscaled. Use a bigger background or an SVG.
 
-**A config value seems ignored.** Run `tvos-assets --print-config`. The config file loses to `--set`, which loses to named flags, which lose to `--icon`, `--background` and `--color`.
+**A config value seems ignored.** Run `tvos-assets --print-config`. A flag beats `--set`, which beats the config file.
 
 **A `--set` path is rejected.** The path doesn't exist; the error lists the keys that do.
 
@@ -768,24 +775,6 @@ git clone https://github.com/keiver/tvos-assets.git && cd tvos-assets && npm ins
 
 `dist/` isn't committed; `prepare` builds it on install, before publishing, and for git installs (`npm i github:keiver/tvos-assets`).
 
-<details>
-<summary>Testing a change the way users get it</summary>
-
-Install the packed tarball into a scratch project, which checks `files`, `exports` and `bin`:
-
-```bash
-npm pack --pack-destination /tmp/consumer
-cd /tmp/consumer && npm init -y && npm i ./tvos-assets-*.tgz
-
-npx tvos-assets --version                                            # bin
-node -e 'import("tvos-assets").then(m => console.log(Object.keys(m)))' # ESM library
-node -e 'console.log(typeof require("tvos-assets/plugin"))'           # CJS plugin
-```
-
-`file:` and `link:` installs don't run `prepare`, so build first when testing the plugin from a linked checkout.
-
-</details>
-
 ## License
 
-MIT. The demo icons and backgrounds in the screenshots come from the [poster generator on keiver.dev](https://keiver.dev/lab/poster-generator).
+[MIT](LICENSE)
