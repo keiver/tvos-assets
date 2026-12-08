@@ -135,7 +135,7 @@ function getDefaultConfig(
       universal: { enabled: true, center: true },
       eventCard: { enabled: false, center: true },
       eventDetails: { enabled: false, center: true },
-      video: { fps: 30, codec: "h264" },
+      video: { fps: 30, codec: "hevc" },
     },
     xcassetsMeta: {
       author: "xcode",
@@ -725,8 +725,8 @@ export function resolveConfig(cliArgs: CLIArgs): TvOSImageCreatorConfig {
   if (video.fps !== 30 && video.fps !== 60) {
     throw new Error(`Invalid appStore.video.fps: "${String(video.fps)}". Use 30 or 60.`);
   }
-  if (video.codec !== "h264" && video.codec !== "prores") {
-    throw new Error(`Invalid appStore.video.codec: "${String(video.codec)}". Use "h264" or "prores".`);
+  if (video.codec !== "hevc" && video.codec !== "h264" && video.codec !== "prores") {
+    throw new Error(`Invalid appStore.video.codec: "${String(video.codec)}". Use "hevc", "h264" or "prores".`);
   }
   const rawAudio = (video.audio ?? "").trim();
   video.audio = rawAudio ? validateAudioPath(rawAudio, "appStore.video.audio") : undefined;

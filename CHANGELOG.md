@@ -2,10 +2,10 @@
 
 ## [Unreleased]
 
-- fix(app-store): the H.264 search results video is written at 3744x2496, not 3840x2560. At
-  3840x2560 the file was H.264 Level 6.0, and Apple's hardware decoder played it with damaged
-  blocks. 3744x2496 fits Level 5.2 and is inside the sizes Apple accepts. The image and the ProRes
-  video stay 3840x2560, and a video made at the old size is rendered again.
+- fix(app-store): videos are HEVC by default (`video.codec: "hevc"`, libx265, or VideoToolbox
+  without it), still `.mp4` at the same sizes. As H.264 the 3840x2560 search results video is
+  Level 6.0, and Apple's hardware decoder played it with damaged blocks. `video.codec: "h264"`
+  still writes H.264 for every video. Videos made with the old default are rendered again.
 - chore(deps): archiver 8. The deprecated glob 10 no longer installs with tvos-assets.
 - docs(examples): the six files in `examples/row-artwork/` are redrawn, each built on one feature
   of row artwork: the light and mark through the mask, a mark and a blinking live dot riding a

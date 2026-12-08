@@ -196,7 +196,7 @@ export interface SceneAnimation {
   stagger?: boolean;
 }
 
-export type AppStoreVideoCodec = "h264" | "prores";
+export type AppStoreVideoCodec = "hevc" | "h264" | "prores";
 
 /** How placement videos are encoded. */
 export interface AppStoreVideoConfig {

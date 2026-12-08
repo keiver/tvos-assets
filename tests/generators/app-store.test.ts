@@ -254,7 +254,7 @@ describe("appStore config", () => {
       universal: { enabled: true, center: true, backgroundImage: undefined, centerImage: undefined, video: undefined, source: undefined },
       eventCard: { enabled: false, center: true, backgroundImage: undefined, centerImage: undefined, video: undefined, source: undefined },
       eventDetails: { enabled: false, center: true, backgroundImage: undefined, centerImage: undefined, video: undefined, source: undefined },
-      video: { fps: 30, codec: "h264" },
+      video: { fps: 30, codec: "hevc" },
     });
   });
 

@@ -99,7 +99,7 @@
     "eventDetails": { "enabled": false, "center": true },
     "video": {
       "fps": 30,
-      "codec": "h264",
+      "codec": "hevc",
       "audio": "./music.mp3",
       "audioStart": 30,
       "audioEnd": 90

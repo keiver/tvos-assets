@@ -111,7 +111,7 @@ SVG inputs are rasterized at the density each size needs, so a small viewBox sti
 | `--set appStore.searchResults.video=` | `appStore.<placement>.video` | same keys | path | none | A [recording](#recordings) cut into the placement's looping video. Not for `universal`. |
 | `--set appStore.universal.enabled=false` | `appStore.<placement>.enabled` | same keys | boolean | on; In-App Events off | Write a placement or skip it: `header`, `searchResults`, `universal`, `eventCard`, `eventDetails`. |
 | `--set appStore.searchResults.center=false` | `appStore.<placement>.{backgroundImage,centerImage,center}` | same keys | per placement | `center: true` | Per-placement backdrop and centred art; `center: false` writes the backdrop alone. |
-| `--set appStore.video.fps=60` | `appStore.video.fps`, `appStore.video.codec` | same keys | `30`\|`60`, `h264`\|`prores` | `30`, `h264` | Video frame rate and codec. |
+| `--set appStore.video.fps=60` | `appStore.video.fps`, `appStore.video.codec` | same keys | `30`\|`60`, `hevc`\|`h264`\|`prores` | `30`, `hevc` | Video frame rate and codec. |
 | `--set appStore.video.audio=` | `appStore.video.audio` | same key | path | none | [Music](#music) on every video, looped with a 1 s crossfade. Silent without it. |
 | `--set appStore.video.audioStart=` | `appStore.video.audioStart`, `appStore.video.audioEnd` | same keys | seconds | first sound, end of track | The part of the track the loop is picked from. |
 | `--set xcassetsMeta.author=` | `xcassetsMeta.author`, `xcassetsMeta.version` | via `config` | string, integer | `xcode`, `1` | Written into every `Contents.json`. |
@@ -258,12 +258,12 @@ With `--app-store`, tvos-assets also writes the creative assets App Store Connec
 | Placement | Image | Video | Default |
 |---|---|---|---|
 | Product page header | `header.png` 3840x1646 | `header.mp4`, 5-30 s | on |
-| Search results | `search-results.png` 3840x2560 | `search-results.mp4` 3744x2496, 5-30 s | on |
+| Search results | `search-results.png` 3840x2560 | `search-results.mp4`, 5-30 s | on |
 | Universal (header and search results in one) | `universal.png` 5244x2950 | none | on |
 | In-App Event card | `event-card.png` 3840x2160 | `event-card.mp4`, 15-30 s | off, needs `source` |
 | In-App Event details | `event-details.png` 2160x3840 | `event-details.mp4`, 15-30 s | off, needs `source` |
 
-Each placement in App Store Connect takes one image or one video. Images are opaque PNGs. Videos are written when a placement has `animate` or a recording: H.264 High (libx264, steady quality across the loop point) with AAC audio, or ProRes 422 HQ in `.mov` with `video.codec: "prores"` (VideoToolbox on a Mac). The H.264 search results video is 3744x2496, inside the 1920x1280 to 3840x2560 Apple's [specifications](https://developer.apple.com/help/app-store-connect/reference/app-information/creative-assets-specifications/) accept: at 3840x2560 the file is H.264 Level 6.0, which Apple's hardware decoder plays with damaged blocks. Upload the files in App Store Connect under Header and Search Results, or to the Asset Library: see Apple's [App Store asset best practices and resources](https://developer.apple.com/app-store/asset-best-practices/).
+Each placement in App Store Connect takes one image or one video. Images are opaque PNGs. Videos are written when a placement has `animate` or a recording: HEVC (libx265) with AAC audio in `.mp4`, or ProRes 422 HQ in `.mov` with `video.codec: "prores"` (VideoToolbox on a Mac). `video.codec: "h264"` writes H.264 High, but the search results video then plays damaged: at 3840x2560, the largest size Apple's [specifications](https://developer.apple.com/help/app-store-connect/reference/app-information/creative-assets-specifications/) take, an H.264 file is Level 6.0, which Apple's hardware decoder plays with damaged blocks. Upload the files in App Store Connect under Header and Search Results, or to the Asset Library: see Apple's [App Store asset best practices and resources](https://developer.apple.com/app-store/asset-best-practices/).
 
 Tomo TV's [App Store page](https://apps.apple.com/us/app/tomo-tv-a-jellyfin-client/id6755077888) shows a header video made with tvos-assets.
 
