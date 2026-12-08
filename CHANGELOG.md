@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+## [1.12.0] - 2026-12-08
+- feat(app-store): HEVC videos by default, a videoSize setting, and event videos from 5 s (#20)
+
+
 - fix(app-store): videos are HEVC by default (`video.codec: "hevc"`, libx265, or VideoToolbox
   without it), still `.mp4` at the same sizes. As H.264 the 3840x2560 search results video is
   Level 6.0, and Apple's hardware decoder played it with damaged blocks. `video.codec: "h264"`
