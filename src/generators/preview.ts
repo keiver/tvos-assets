@@ -6,6 +6,7 @@ import { safeWriteFile } from "../utils/fs.js";
 import { displayPath, isUpward, tildify } from "../utils/paths.js";
 import { renderPreviewHtml } from "./preview-html.js";
 import { APP_STORE_ASSETS } from "./app-store.js";
+import { placementVideoSize } from "./app-store-video.js";
 import { scaleMultiplier } from "../utils/image-processing.js";
 
 /** Long edge of the embedded thumbnails, in CSS pixels before device scaling. */
@@ -682,11 +683,12 @@ export async function generatePreview(options: GeneratePreviewOptions): Promise<
       const path = join(options.appStoreDir as string, `${asset.video}${extension}`);
       if (!asset.video || !existsSync(path)) continue;
       const megabytes = (statSync(path).size / (1024 * 1024)).toFixed(1);
+      const size = placementVideoSize(asset, options.config, extension === ".mov" ? "prores" : options.config.appStore.video.codec);
       storeVideos.push({
         filename: basename(path),
         href: fileHref(path, previewDir, outside),
-        width: asset.width,
-        height: asset.height,
+        width: size.width,
+        height: size.height,
         note: `${asset.title}, ${megabytes} MB`,
       });
     }

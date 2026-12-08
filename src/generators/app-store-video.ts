@@ -14,6 +14,8 @@ import type { RowMotion } from "../utils/row-frames.js";
 import { openSceneBrowser, sceneFrames } from "../utils/scene-browser.js";
 import { animationPeriods, parseRowArtwork } from "../utils/svg-rows.js";
 import { StoreCache, inputKey } from "../utils/store-cache.js";
+import { videoSize } from "../utils/video-size.js";
+import type { VideoSize } from "../utils/video-size.js";
 import { composeScene, designCentre, enabledAssets, readRowArtwork, sceneAnimate } from "./app-store.js";
 import type { AppStoreAsset } from "./app-store.js";
 
@@ -35,6 +37,11 @@ function encoderArgs(codec: AppStoreVideoCodec, encoder: string): string[] {
     args.push("-c:a", "aac", "-b:a", "256k", "-movflags", "+faststart");
   }
   return args;
+}
+
+/** The size a placement's video is written at: its `videoSize` setting, else `videoSize`'s pick for the canvas. */
+export function placementVideoSize(asset: AppStoreAsset, config: TvOSImageCreatorConfig, codec: AppStoreVideoCodec = config.appStore.video.codec): VideoSize {
+  return config.appStore[asset.placement].videoSize ?? videoSize(asset.width, asset.height, config.appStore.video.fps, codec);
 }
 
 /** Seconds of the recording's end blended into its start, so the loop has no visible cut. */
@@ -158,8 +165,11 @@ export function recordingFilter(options: {
   end: number;
   crossfade: number;
   codec: AppStoreVideoCodec;
+  /** The size written; `videoSize`'s pick for the canvas without it. */
+  size?: VideoSize;
 }): string {
-  const { width, height, fps, end, crossfade: c } = options;
+  const { fps, end, crossfade: c } = options;
+  const { width, height } = options.size ?? videoSize(options.width, options.height, fps, options.codec);
   const pixelFormat = options.codec === "prores" ? "yuv422p10le" : "yuv420p";
   const fit = `[0]fps=${fps},scale=${width}:${height}:force_original_aspect_ratio=increase,crop=${width}:${height},setsar=1`;
   const convert = `scale=out_color_matrix=bt709:out_range=tv,format=${pixelFormat}[v]`;
@@ -238,6 +248,8 @@ export async function encodeRecording(options: {
   height: number;
   fps: number;
   codec: AppStoreVideoCodec;
+  /** The size written; `videoSize`'s pick for the canvas without it. */
+  size?: VideoSize;
   /** Shortest video App Store Connect takes for the placement. */
   minSeconds: number;
   /** Music for the soundtrack, looped; silence without it. */
@@ -286,6 +298,8 @@ interface FrameVideo {
   fps: number;
   seconds: number;
   codec: AppStoreVideoCodec;
+  /** The size written; `videoSize`'s pick for the canvas without it. */
+  size?: VideoSize;
   /** Music for the soundtrack, looped; silence without it. */
   audio?: string;
   /** Seconds into `audio` the loop is taken from. */
@@ -352,7 +366,9 @@ async function encodeFrames(options: FrameVideo, frame: (t: number) => Promise<B
   const frames = Math.round(seconds * fps);
   const pixelFormat = options.codec === "prores" ? "yuv422p10le" : "yuv420p";
   const sound = await soundtrack(options.ffmpeg, options.audio, 1, frames / fps, options.audioWindow);
-  const filter = [`[0:v]scale=out_color_matrix=bt709:out_range=tv:sws_dither=ed,format=${pixelFormat}[v]`, sound.filter].filter(Boolean).join(";");
+  const size = options.size ?? videoSize(width, height, fps, options.codec);
+  const resize = size.width === width && size.height === height ? "" : `${size.width}:${size.height}:flags=lanczos:`;
+  const filter = [`[0:v]scale=${resize}out_color_matrix=bt709:out_range=tv:sws_dither=ed,format=${pixelFormat}[v]`, sound.filter].filter(Boolean).join(";");
   const ff = spawn(
     options.ffmpeg,
     [
@@ -425,9 +441,12 @@ export async function generateAppStoreVideos(
     const filename = `${asset.video}${extension}`;
     const output = join(outDir, filename);
     const placement = config.appStore[asset.placement];
-    const common = { ffmpeg, encoder, output, width: asset.width, height: asset.height, fps, codec, audio, audioWindow };
+    const size = placementVideoSize(asset, config);
+    const common = { ffmpeg, encoder, output, width: asset.width, height: asset.height, size, fps, codec, audio, audioWindow };
     const centre = designCentre(asset, readRowArtwork(placement.source));
-    const sound = [Boolean(audio), AUDIO_CROSSFADE, audioStart ?? null, audioEnd ?? null];
+    // A written size that differs from the canvas is part of the key, so a video made at another size is rendered again.
+    const resized = size.width === asset.width && size.height === asset.height ? [] : [size.width, size.height];
+    const sound = [Boolean(audio), AUDIO_CROSSFADE, audioStart ?? null, audioEnd ?? null, ...resized];
     const animate = (placement.animate ?? {}) as { rows?: number; rise?: number };
     const scene = placement.video ? undefined : sceneAnimate(placement);
     const composed = scene ? await composeScene(config, asset, mark) : undefined;

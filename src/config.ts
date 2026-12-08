@@ -5,6 +5,7 @@ import sharp from "sharp";
 import type { Idiom, ImageStackAssetConfig, SceneAnimate, SplashScreenLogoConfig, TvOSImageCreatorConfig } from "./types.js";
 import { darkenHex } from "./utils/color.js";
 import { parseSelect } from "./utils/svg-scene.js";
+import { checkVideoSize } from "./utils/video-size.js";
 import { IDIOM_KEYS, IDIOM_SCALES, IDIOMS } from "./splash.js";
 
 const DANGEROUS_KEYS = new Set(["__proto__", "constructor", "prototype"]);
@@ -727,6 +728,13 @@ export function resolveConfig(cliArgs: CLIArgs): TvOSImageCreatorConfig {
   }
   if (video.codec !== "hevc" && video.codec !== "h264" && video.codec !== "prores") {
     throw new Error(`Invalid appStore.video.codec: "${String(video.codec)}". Use "hevc", "h264" or "prores".`);
+  }
+  if (merged.appStore.universal.videoSize != null) {
+    throw new Error(`appStore.universal.videoSize is not supported: ${NO_VIDEO}.`);
+  }
+  for (const key of ["header", "searchResults", "eventCard", "eventDetails"] as const) {
+    const placement = merged.appStore[key];
+    placement.videoSize = placement.videoSize == null ? undefined : checkVideoSize(key, placement.videoSize, video.fps, video.codec);
   }
   const rawAudio = (video.audio ?? "").trim();
   video.audio = rawAudio ? validateAudioPath(rawAudio, "appStore.video.audio") : undefined;

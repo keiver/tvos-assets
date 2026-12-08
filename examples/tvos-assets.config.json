@@ -93,7 +93,12 @@
       "source": "./artwork.svg",
       "animate": { "rows": 20 }
     },
-    "searchResults": { "enabled": true, "center": true, "video": "./tour.mov" },
+    "searchResults": {
+      "enabled": true,
+      "center": true,
+      "video": "./tour.mov",
+      "videoSize": { "width": 3840, "height": 2560 }
+    },
     "universal": { "enabled": true, "center": true },
     "eventCard": { "enabled": false, "center": true },
     "eventDetails": { "enabled": false, "center": true },

@@ -41,6 +41,9 @@ const OPTIONAL_NUMBER_PATHS: ReadonlySet<string> = new Set([
   ...["header", "searchResults", "universal", "eventCard", "eventDetails"].flatMap((placement) =>
     ["rows", "rise", "loop"].map((kind) => `appStore.${placement}.animate.${kind}`),
   ),
+  ...["header", "searchResults", "universal", "eventCard", "eventDetails"].flatMap((placement) =>
+    ["width", "height"].map((side) => `appStore.${placement}.videoSize.${side}`),
+  ),
 ]);
 
 /** List keys with no default: device types beyond universal and tv, and the 1.8 spelling of the two. */

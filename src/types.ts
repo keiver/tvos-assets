@@ -166,6 +166,12 @@ export interface AppStorePlacementConfig {
   animate?: { rows: number } | { rise: number } | SceneAnimate;
   /** A recording (.mov, .mp4, .m4v) to cut into this placement's looping video. */
   video?: string;
+  /**
+   * The size this placement's video is written at, in the placement's shape and inside the range
+   * App Store Connect takes (search results: 1920x1280 to 3840x2560). Without it: the canvas, or
+   * for H.264 search results the largest size H.264 Level 5.2 carries.
+   */
+  videoSize?: { width: number; height: number };
 }
 
 /** Scene artwork: `loop` seconds of video (none for universal, which is a still), `elements` the motion. */
