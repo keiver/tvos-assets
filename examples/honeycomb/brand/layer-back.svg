@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024" fill="none">
+<title>Back layer: opaque dark surface</title>
+<defs><radialGradient id="icon-ground" cx="512" cy="470" r="740" gradientUnits="userSpaceOnUse"><stop stop-color="#232326"/><stop offset=".65" stop-color="#121214"/><stop offset="1" stop-color="#050506"/></radialGradient></defs>
+<rect id="dark-surface" width="1024" height="1024" fill="url(#icon-ground)"/>
+</svg>

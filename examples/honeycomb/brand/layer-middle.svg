@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024" fill="none">
+<title>Middle layer: hexagon body and soft shadow</title>
+<defs><linearGradient id="body-gold" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#F8CB49"/><stop offset=".55" stop-color="#F2BE2F"/><stop offset="1" stop-color="#E9AA16"/></linearGradient>
+<filter id="body-shadow" x="0" y="0" width="1024" height="1024" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="12"/><feOffset dy="12" result="body-blur"/><feFlood flood-color="#000000" flood-opacity=".5"/><feComposite in2="body-blur" operator="in"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+<g id="body-and-shadow" filter="url(#body-shadow)"><polygon id="hexagon-body" points="512,118 842.821704246,309 842.821704246,691 512,882 181.178295754,691 181.178295754,309" fill="url(#body-gold)"/></g>
+</svg>

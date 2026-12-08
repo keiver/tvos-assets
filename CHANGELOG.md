@@ -2,6 +2,29 @@
 
 ## [Unreleased]
 
+- fix(app-store): videos are HEVC by default (`video.codec: "hevc"`, libx265, or VideoToolbox
+  without it), still `.mp4` at the same sizes. As H.264 the 3840x2560 search results video is
+  Level 6.0, and Apple's hardware decoder played it with damaged blocks. `video.codec: "h264"`
+  still writes H.264 for every video, with search results at 3744x2496 (3600x2400 at 60 fps),
+  which fits Level 5.2. Videos made with the old default are rendered again.
+- feat(app-store): `appStore.<placement>.videoSize` sets the size a placement's video is written
+  at, inside the range App Store Connect lists for it (search results 1920x1280 to 3840x2560). A
+  size of another shape, outside the range, or too big for H.264 is refused with the reason.
+- fix(app-store): In-App Event videos can be 5 to 30 s, the length App Store Connect lists. The
+  tool asked for at least 15 s.
+- chore(deps): archiver 8. The deprecated glob 10 no longer installs with tvos-assets.
+- docs(examples): the six files in `examples/row-artwork/` are redrawn, each built on one feature
+  of row artwork: the light and mark through the mask, a mark and a blinking live dot riding a
+  card, a shadow filter for rising cards, a band of light animated through the mask, scan lines
+  as a pattern in the cards' fill, and the mark pressed into every card through a pattern.
+- docs(examples): `examples/honeycomb` replaces `examples/tomotv`: five SVGs, a config with a file
+  for each of the three icon layers, and its generated catalog. `examples/tvos-assets.config.json`
+  now holds every config key, the App Store ones included.
+- docs(readme): the opening screenshot is the honeycomb example on the Apple TV Home Screen. Row
+  artwork and rising cards are explained from what the video shows, with a sample file and a
+  command that runs from a clone. The full key list and the generated file tree moved out of the
+  readme, to the example config and `--dry-run`.
+
 ## [1.11.0] - 2026-10-24
 - feat(mark): one mark over the Top Shelf and the App Store, scenes draw and animate it (#19)
 

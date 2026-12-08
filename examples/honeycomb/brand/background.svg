@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="4640" height="1440" viewBox="0 0 4640 1440" fill="none">
+<title>Single cell: calculated edge honeycomb background</title>
+<defs><radialGradient id="background-ground" cx="2320" cy="670" r="2800" gradientUnits="userSpaceOnUse" gradientTransform="translate(0 335) scale(1 .5)"><stop stop-color="#232326"/><stop offset=".65" stop-color="#121214"/><stop offset="1" stop-color="#050506"/></radialGradient>
+<linearGradient id="background-face" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#4A4A4F"/><stop offset=".3" stop-color="#1D1D20"/><stop offset=".55" stop-color="#333337"/><stop offset="1" stop-color="#0C0C0E"/></linearGradient>
+<filter id="background-shadow" x="-1200" y="-1200" width="7040" height="3840" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="10"/><feOffset dy="14" result="blurred-shadow"/><feFlood flood-color="#000000" flood-opacity=".5"/><feComposite in2="blurred-shadow" operator="in"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+<rect width="4640" height="1440" fill="url(#background-ground)"/>
+<g id="edge-hexagons" filter="url(#background-shadow)">
+<g id="left-hexagons" transform="translate(559 0)">
+<polygon id="left-upper" points="378.987298108,-564.641016151 812,-314.641016151 812,185.358983849 378.987298108,435.358983849 -54.025403784,185.358983849 -54.025403784,-314.641016151" fill="url(#background-face)"/>
+<polygon id="left-middle" points="-74.025403784,220 358.987298108,470 358.987298108,970 -74.025403784,1220 -507.038105677,970 -507.038105677,470" fill="url(#background-face)"/>
+<polygon id="left-lower" points="378.987298108,1004.641016151 812,1254.641016151 812,1754.641016151 378.987298108,2004.641016151 -54.025403784,1754.641016151 -54.025403784,1254.641016151" fill="url(#background-face)"/>
+</g>
+<g id="right-hexagons" transform="translate(-559 0)">
+<polygon id="right-upper" points="4261.012701892,-564.641016151 4694.025403784,-314.641016151 4694.025403784,185.358983849 4261.012701892,435.358983849 3828,185.358983849 3828,-314.641016151" fill="url(#background-face)"/>
+<polygon id="right-middle" points="4714.025403784,220 5147.038105677,470 5147.038105677,970 4714.025403784,1220 4281.012701892,970 4281.012701892,470" fill="url(#background-face)"/>
+<polygon id="right-lower" points="4261.012701892,1004.641016151 4694.025403784,1254.641016151 4694.025403784,1754.641016151 4261.012701892,2004.641016151 3828,1754.641016151 3828,1254.641016151" fill="url(#background-face)"/>
+</g>
+</g>
+</svg>

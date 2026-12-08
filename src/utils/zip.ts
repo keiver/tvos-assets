@@ -1,5 +1,5 @@
 import { createWriteStream, unlinkSync } from "node:fs";
-import archiver from "archiver";
+import { ZipArchive } from "archiver";
 
 export interface ZipEntry {
   /** Absolute path to file or directory on disk */
@@ -27,7 +27,7 @@ export function generateZipFilename(date?: Date): string {
 export async function createZip(entries: ZipEntry[], outputZipPath: string): Promise<void> {
   return new Promise((resolve, reject) => {
     const output = createWriteStream(outputZipPath);
-    const archive = archiver("zip", { zlib: { level: 6 } });
+    const archive = new ZipArchive({ zlib: { level: 6 } });
     let settled = false;
 
     function cleanup(err: Error): void {

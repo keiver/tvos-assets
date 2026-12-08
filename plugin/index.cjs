@@ -22,7 +22,7 @@
  *     "appStore": {
  *       "outDir": "./AppStore", "background": "./assets/brand/store-bg.svg", "centerImage": "./assets/brand/wordmark.svg",
  *       "searchResults": { "background": "./shots/library.png", "center": false, "video": "./shots/tour.mov" },
- *       "video": { "fps": 30, "codec": "h264" }
+ *       "video": { "fps": 30, "codec": "hevc" }
  *     },
  *     "splash": { "image": "./assets/brand/splash.png", "size": 140, "idioms": { "tv": { "size": 200 } }, "backgroundColor": "#1C1C1E" },
  *     "config": "./tvos-assets.config.json"
@@ -88,6 +88,7 @@ function appStoreOverrides(projectRoot, props) {
     if (source.source) overrides[placement].source = resolveInput(projectRoot, source.source);
     if (source.animate) overrides[placement].animate = source.animate;
     if (source.video) overrides[placement].video = resolveInput(projectRoot, source.video);
+    if (source.videoSize) overrides[placement].videoSize = source.videoSize;
   }
   if (props.video) {
     overrides.video = {};

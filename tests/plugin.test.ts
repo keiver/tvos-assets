@@ -91,9 +91,15 @@ describe("plugin appStore prop", () => {
       },
     });
     const recorded = plugin.buildResolveArgs(PROJECT_ROOT, {
-      appStore: { searchResults: { video: "./applestore/tour.mov" }, video: { audio: "./applestore/music.mp3", audioStart: 12, audioEnd: 40 } },
+      appStore: {
+        searchResults: { video: "./applestore/tour.mov", videoSize: { width: 3000, height: 2000 } },
+        video: { audio: "./applestore/music.mp3", audioStart: 12, audioEnd: 40 },
+      },
     });
-    expect(recorded.overrides.appStore.searchResults).toEqual({ video: resolve(PROJECT_ROOT, "applestore/tour.mov") });
+    expect(recorded.overrides.appStore.searchResults).toEqual({
+      video: resolve(PROJECT_ROOT, "applestore/tour.mov"),
+      videoSize: { width: 3000, height: 2000 },
+    });
     expect(recorded.overrides.appStore.video).toEqual({ audio: resolve(PROJECT_ROOT, "applestore/music.mp3"), audioStart: 12, audioEnd: 40 });
     const scene = { loop: 20, elements: [{ select: "#lights g", attributeName: "opacity", values: "0;1;0", dur: 4, stagger: true }] };
     const sourced = plugin.buildResolveArgs(PROJECT_ROOT, {

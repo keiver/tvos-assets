@@ -254,16 +254,41 @@ describe("appStore config", () => {
       universal: { enabled: true, center: true, backgroundImage: undefined, centerImage: undefined, video: undefined, source: undefined },
       eventCard: { enabled: false, center: true, backgroundImage: undefined, centerImage: undefined, video: undefined, source: undefined },
       eventDetails: { enabled: false, center: true, backgroundImage: undefined, centerImage: undefined, video: undefined, source: undefined },
-      video: { fps: 30, codec: "h264" },
+      video: { fps: 30, codec: "hevc" },
     });
   });
 
-  it("needs a source for In-App Event media, and 15 to 30 s for their video", async () => {
+  it("needs a source for In-App Event media, and 5 to 30 s for their video", async () => {
     await expect(enabledConfig({ eventCard: { enabled: true } })).rejects.toThrow(/appStore\.eventCard needs a source/);
     const art = join(TMP, "wall.svg");
     writeFileSync(art, ROW_SVG);
-    await expect(enabledConfig({ eventDetails: { enabled: true, source: art, animate: { rows: 10 } } })).rejects.toThrow(/Use 15 to 30 seconds/);
-    await expect(enabledConfig({ eventCard: { enabled: true, source: art, animate: { rows: 15 } } })).resolves.toBeDefined();
+    await expect(enabledConfig({ eventDetails: { enabled: true, source: art, animate: { rows: 4 } } })).rejects.toThrow(/Use 5 to 30 seconds/);
+    await expect(enabledConfig({ eventCard: { enabled: true, source: art, animate: { rows: 5 } } })).resolves.toBeDefined();
+  });
+
+  it("takes a video size inside what App Store Connect lists for the placement", async () => {
+    const config = await enabledConfig({ searchResults: { videoSize: { width: 3000, height: 2000 } } });
+    expect(config.appStore.searchResults.videoSize).toEqual({ width: 3000, height: 2000 });
+    expect((await enabledConfig()).appStore.searchResults.videoSize).toBeUndefined();
+  });
+
+  it("refuses a video size that is too small, too big, the wrong shape, odd, or not whole pixels", async () => {
+    const size = (width: unknown, height: unknown) => enabledConfig({ searchResults: { videoSize: { width, height } } });
+    await expect(size(1800, 1200)).rejects.toThrow(/App Store Connect takes 1920x1280 to 3840x2560/);
+    await expect(size(4200, 2800)).rejects.toThrow(/App Store Connect takes 1920x1280 to 3840x2560/);
+    await expect(size(3000, 1900)).rejects.toThrow(/not the shape of this placement \(3840x2560\)/);
+    await expect(size(2001, 1334)).rejects.toThrow(/must be even numbers/);
+    await expect(size(3000.5, 2000)).rejects.toThrow(/in whole numbers/);
+    await expect(enabledConfig({ header: { videoSize: { width: 1920, height: 822 } } })).rejects.toThrow(/takes only 3840x1646/);
+    await expect(enabledConfig({ universal: { videoSize: { width: 3840, height: 2560 } } })).rejects.toThrow(/appStore\.universal\.videoSize is not supported/);
+  });
+
+  it("refuses an H.264 video size that Apple's hardware decoder plays damaged, and names one that fits", async () => {
+    const full = { searchResults: { videoSize: { width: 3840, height: 2560 } } };
+    await expect(enabledConfig({ ...full, video: { codec: "h264" } })).rejects.toThrow(/too big for H\.264 at 30 fps.*Use 3744x2496 or smaller/);
+    await expect(enabledConfig({ ...full, video: { codec: "h264", fps: 60 } })).rejects.toThrow(/too big for H\.264 at 60 fps.*Use 3600x2400 or smaller/);
+    await expect(enabledConfig({ searchResults: { videoSize: { width: 3600, height: 2400 } }, video: { codec: "h264", fps: 60 } })).resolves.toBeDefined();
+    await expect(enabledConfig(full)).resolves.toBeDefined();
   });
 
   it("draws In-App Event media from row artwork at 16:9 and 9:16", async () => {
@@ -374,7 +399,7 @@ describe("scene artwork config", () => {
       [{ header: { source: art, animate: { elements: [breathe] } } }, /appStore\.header\.animate\.loop is required/],
       [{ universal: { source: art, animate: { loop: 20 } } }, /appStore\.universal\.animate\.loop is not supported/],
       [{ header: { source: art, animate: { loop: 3 } } }, /Invalid appStore\.header\.animate\.loop: "3"\. Use 5 to 30/],
-      [{ eventCard: { enabled: true, source: art, animate: { loop: 10 } } }, /Invalid appStore\.eventCard\.animate\.loop: "10"\. Use 15 to 30/],
+      [{ eventCard: { enabled: true, source: art, animate: { loop: 4 } } }, /Invalid appStore\.eventCard\.animate\.loop: "4"\. Use 5 to 30/],
       [{ header: { source: png, animate: { loop: 20 } } }, /appStore\.header\.animate needs an SVG to play: appStore\.header\.source, or the backdrop/],
       [{ header: { animate: { loop: 20 } } }, /appStore\.header\.animate needs an SVG to play: .*inputs\.backgroundImage\), got .*black\.png/],
       [{ header: { source: art, animate: { loop: 20, elements: [{ ...breathe, dur: 3 }] } } }, /elements\[0\]\.dur \(3 s\) does not divide the 20 s loop/],

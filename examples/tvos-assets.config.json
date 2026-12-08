@@ -15,6 +15,7 @@
   },
   "brandAssets": {
     "name": "AppIcon",
+    "iconScale": 0.75,
     "appIconSmall": {
       "enabled": true,
       "name": "App Icon",
@@ -54,7 +55,8 @@
   },
   "iosIcon": {
     "enabled": true,
-    "name": "AppIcon"
+    "name": "AppIcon",
+    "iconScale": 0.8
   },
   "splashScreen": {
     "logo": {
@@ -78,6 +80,34 @@
         "light": "#B43939",
         "dark": "#5A1C1C"
       }
+    }
+  },
+  "appStore": {
+    "enabled": true,
+    "iconScale": 0.8,
+    "backgroundImage": "./store-bg.png",
+    "centerImage": "./wordmark.svg",
+    "header": {
+      "enabled": true,
+      "center": true,
+      "source": "./artwork.svg",
+      "animate": { "rows": 20 }
+    },
+    "searchResults": {
+      "enabled": true,
+      "center": true,
+      "video": "./tour.mov",
+      "videoSize": { "width": 3840, "height": 2560 }
+    },
+    "universal": { "enabled": true, "center": true },
+    "eventCard": { "enabled": false, "center": true },
+    "eventDetails": { "enabled": false, "center": true },
+    "video": {
+      "fps": 30,
+      "codec": "hevc",
+      "audio": "./music.mp3",
+      "audioStart": 30,
+      "audioEnd": 90
     }
   },
   "xcassetsMeta": {

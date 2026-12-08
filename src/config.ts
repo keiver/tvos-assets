@@ -5,6 +5,7 @@ import sharp from "sharp";
 import type { Idiom, ImageStackAssetConfig, SceneAnimate, SplashScreenLogoConfig, TvOSImageCreatorConfig } from "./types.js";
 import { darkenHex } from "./utils/color.js";
 import { parseSelect } from "./utils/svg-scene.js";
+import { checkVideoSize } from "./utils/video-size.js";
 import { IDIOM_KEYS, IDIOM_SCALES, IDIOMS } from "./splash.js";
 
 const DANGEROUS_KEYS = new Set(["__proto__", "constructor", "prototype"]);
@@ -135,7 +136,7 @@ function getDefaultConfig(
       universal: { enabled: true, center: true },
       eventCard: { enabled: false, center: true },
       eventDetails: { enabled: false, center: true },
-      video: { fps: 30, codec: "h264" },
+      video: { fps: 30, codec: "hevc" },
     },
     xcassetsMeta: {
       author: "xcode",
@@ -212,18 +213,21 @@ export function isSvgPath(filePath: string): boolean {
   return extname(filePath).toLowerCase() === ".svg";
 }
 
+/** The shortest video App Store Connect's specifications list for every placement; the longest is 30 s. */
+const MIN_VIDEO_SECONDS = 5;
+
 const SCENE_RULE_KEYS = ["select", "attributeName", "values", "dur", "begin", "keyTimes", "calcMode", "keySplines", "additive", "stagger"];
 
 /**
  * The scene form of `appStore.<key>.animate`: `loop` for the video, `elements` for the motion written
  * into the SVG it plays, `art`: the placement's `source`, else its backdrop.
  */
-function validateSceneAnimate(animate: SceneAnimate, key: string, event: boolean, art: string, noVideo: string): void {
+function validateSceneAnimate(animate: SceneAnimate, key: string, art: string, noVideo: string): void {
   const label = `appStore.${key}.animate`;
   if (!isSvgPath(art)) {
     throw new Error(`${label} needs an SVG to play: appStore.${key}.source, or the backdrop (appStore.${key}.backgroundImage, appStore.backgroundImage or inputs.backgroundImage), got ${art}.`);
   }
-  const min = event ? 15 : 5;
+  const min = MIN_VIDEO_SECONDS;
   if (key === "universal") {
     if (animate.loop !== undefined) throw new Error(`${label}.loop is not supported: ${noVideo}; give universal elements only, for its still.`);
   } else if (animate.loop === undefined) {
@@ -685,7 +689,7 @@ export function resolveConfig(cliArgs: CLIArgs): TvOSImageCreatorConfig {
   }
   merged.appStore.backgroundImage = optionalImage(merged.appStore.backgroundImage, "appStore.backgroundImage");
   merged.appStore.centerImage = optionalImage(merged.appStore.centerImage, "appStore.centerImage");
-  // App Store Connect: universal is an image only; In-App Event videos run 15-30 s, the others 5-30 s.
+  // App Store Connect: universal is an image only; every video runs 5-30 s.
   const NO_VIDEO = "App Store Connect takes no video for the universal asset";
   for (const key of ["header", "searchResults", "universal", "eventCard", "eventDetails"] as const) {
     const placement = merged.appStore[key];
@@ -703,14 +707,14 @@ export function resolveConfig(cliArgs: CLIArgs): TvOSImageCreatorConfig {
       const kinds = Object.keys(placement.animate);
       if (kinds.length > 0 && kinds.every((kind) => kind === "loop" || kind === "elements")) {
         const art = placement.source ?? placement.backgroundImage ?? merged.appStore.backgroundImage ?? merged.inputs.backgroundImage;
-        validateSceneAnimate(placement.animate as SceneAnimate, key, event, art, NO_VIDEO);
+        validateSceneAnimate(placement.animate as SceneAnimate, key, art, NO_VIDEO);
       } else {
         if (kinds.length !== 1 || (kinds[0] !== "rows" && kinds[0] !== "rise")) {
           throw new Error(`appStore.${key}.animate takes one of rows or rise, got: ${kinds.join(", ") || "neither"}.`);
         }
         const kind = kinds[0];
         const seconds = (placement.animate as Record<string, number>)[kind];
-        const min = event ? 15 : 5;
+        const min = MIN_VIDEO_SECONDS;
         if (key === "universal") throw new Error(`appStore.universal.animate is not supported: ${NO_VIDEO}.`);
         if (!placement.source || !isSvgPath(placement.source)) {
           throw new Error(`appStore.${key}.animate needs an SVG appStore.${key}.source with its cards in a <mask>.`);
@@ -725,8 +729,15 @@ export function resolveConfig(cliArgs: CLIArgs): TvOSImageCreatorConfig {
   if (video.fps !== 30 && video.fps !== 60) {
     throw new Error(`Invalid appStore.video.fps: "${String(video.fps)}". Use 30 or 60.`);
   }
-  if (video.codec !== "h264" && video.codec !== "prores") {
-    throw new Error(`Invalid appStore.video.codec: "${String(video.codec)}". Use "h264" or "prores".`);
+  if (video.codec !== "hevc" && video.codec !== "h264" && video.codec !== "prores") {
+    throw new Error(`Invalid appStore.video.codec: "${String(video.codec)}". Use "hevc", "h264" or "prores".`);
+  }
+  if (merged.appStore.universal.videoSize != null) {
+    throw new Error(`appStore.universal.videoSize is not supported: ${NO_VIDEO}.`);
+  }
+  for (const key of ["header", "searchResults", "eventCard", "eventDetails"] as const) {
+    const placement = merged.appStore[key];
+    placement.videoSize = placement.videoSize == null ? undefined : checkVideoSize(key, placement.videoSize, video.fps, video.codec);
   }
   const rawAudio = (video.audio ?? "").trim();
   video.audio = rawAudio ? validateAudioPath(rawAudio, "appStore.video.audio") : undefined;
