@@ -4,8 +4,43 @@ on:
   pull_request:
     types: [closed]
     branches: [main]
+  # Publishes a tag that is already released on GitHub but not on npm
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Tag to publish to npm, such as v1.12.0'
+        required: true
+        type: string
 
 jobs:
+  publish-tag:
+    if: github.event_name == 'workflow_dispatch'
+
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: read
+      id-token: write  # For npm trusted publishing and provenance
+
+    steps:
+      - name: Checkout tag
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag }}
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: 'npm'
+          registry-url: 'https://registry.npmjs.org'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Publish to npm
+        run: npm publish
+
   release:
     # Only run if PR was merged and has a version label
     if: |
@@ -19,6 +54,7 @@ jobs:
     permissions:
       contents: write  # For git push and creating releases
       pull-requests: write  # For commenting on PRs
+      id-token: write  # For npm trusted publishing and provenance
 
     steps:
       - name: Checkout code
@@ -30,7 +66,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '24'
           cache: 'npm'
           registry-url: 'https://registry.npmjs.org'
 
@@ -79,7 +115,7 @@ jobs:
           if grep -q "^$HEADING \[Unreleased\]" CHANGELOG.md; then
             awk '/^## \[Unreleased\]/ {print; system("cat /tmp/changelog_entry.txt"); next}1' CHANGELOG.md > /tmp/changelog_new.md
           else
-            # Marker missing — restore it and place the new entry at the top,
+            # Marker missing: restore it and place the new entry at the top,
             # keeping a "# Changelog" title line first when one exists
             { printf "%s [Unreleased]\n" "$HEADING"; cat /tmp/changelog_entry.txt; } > /tmp/changelog_top.txt
             if head -1 CHANGELOG.md | grep -q '^# '; then
@@ -134,8 +170,6 @@ jobs:
 
       - name: Publish to npm
         run: npm publish
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
 
       - name: Comment on PR
         uses: actions/github-script@v7
