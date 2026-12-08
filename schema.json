@@ -273,8 +273,8 @@
         "header": { "$ref": "#/$defs/appStorePlacement" },
         "searchResults": { "$ref": "#/$defs/appStorePlacement" },
         "universal": { "$ref": "#/$defs/appStorePlacement" },
-        "eventCard": { "$ref": "#/$defs/appStorePlacement", "description": "In-App Event card, 16:9 (event-card.png 3840x2160, event-card.mp4 15-30 s). Off by default; needs a source." },
-        "eventDetails": { "$ref": "#/$defs/appStorePlacement", "description": "In-App Event details page, 9:16 (event-details.png 2160x3840, event-details.mp4 15-30 s). Off by default; needs a source." },
+        "eventCard": { "$ref": "#/$defs/appStorePlacement", "description": "In-App Event card, 16:9 (event-card.png 3840x2160, event-card.mp4 5-30 s). Off by default; needs a source." },
+        "eventDetails": { "$ref": "#/$defs/appStorePlacement", "description": "In-App Event details page, 9:16 (event-details.png 2160x3840, event-details.mp4 5-30 s). Off by default; needs a source." },
         "video": {
           "type": "object",
           "description": "How placement videos are encoded, with ffmpeg (FFMPEG_PATH or PATH).",

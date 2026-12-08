@@ -173,8 +173,8 @@ describe("row motion", () => {
     expect(() => header({ rows: 20, rise: 20 })).toThrow(/animate takes one of rows or rise, got: rows, rise/);
     expect(() => header({ fade: 20 })).toThrow(/animate takes one of rows or rise, got: fade/);
     expect(() =>
-      resolveConfig({ icon, background, color: "#000000", overrides: { appStore: { eventCard: { enabled: true, source: art, animate: { rise: 10 } } } } }),
-    ).toThrow(/animate\.rise: "10"\. Use 15 to 30 seconds/);
+      resolveConfig({ icon, background, color: "#000000", overrides: { appStore: { eventCard: { enabled: true, source: art, animate: { rise: 4 } } } } }),
+    ).toThrow(/animate\.rise: "4"\. Use 5 to 30 seconds/);
   });
 });
 

@@ -10,6 +10,8 @@
 - feat(app-store): `appStore.<placement>.videoSize` sets the size a placement's video is written
   at, inside the range App Store Connect lists for it (search results 1920x1280 to 3840x2560). A
   size of another shape, outside the range, or too big for H.264 is refused with the reason.
+- fix(app-store): In-App Event videos can be 5 to 30 s, the length App Store Connect lists. The
+  tool asked for at least 15 s.
 - chore(deps): archiver 8. The deprecated glob 10 no longer installs with tvos-assets.
 - docs(examples): the six files in `examples/row-artwork/` are redrawn, each built on one feature
   of row artwork: the light and mark through the mask, a mark and a blinking live dot riding a

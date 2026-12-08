@@ -107,7 +107,7 @@ SVG inputs are rasterized at the density each size needs, so a small viewBox sti
 | `--app-store-center <path>` | `appStore.centerImage` | `appStore.centerImage` | path | `--mark` | Art centred in each safe area instead of the mark, such as a wordmark, contain-fit. |
 | `--set appStore.iconScale=` | `appStore.iconScale` | `appStore.iconScale` | number | `0.8` | How much of each safe area the centred art covers. |
 | `--set appStore.header.source=` | `appStore.<placement>.source` | same keys | path | none | Finished art (SVG or PNG) for a placement. Required for `eventCard` and `eventDetails`. See [Row artwork](#row-artwork). |
-| `--set appStore.header.animate.rows=20` | `appStore.<placement>.animate` | same keys | `{ rows: seconds }`, `{ rise: seconds }` or `{ loop: seconds, elements: [...] }` | none | A looping video: row artwork's rows sliding or its [cards rising](#cards-that-rise), or a [scene](#scene-artwork) played in Chrome: the backdrop with the mark, or a `source`. 5-30 s, or 15-30 s for In-App Events. `universal` takes a scene's `elements` only. |
+| `--set appStore.header.animate.rows=20` | `appStore.<placement>.animate` | same keys | `{ rows: seconds }`, `{ rise: seconds }` or `{ loop: seconds, elements: [...] }` | none | A looping video: row artwork's rows sliding or its [cards rising](#cards-that-rise), or a [scene](#scene-artwork) played in Chrome: the backdrop with the mark, or a `source`. 5-30 s. `universal` takes a scene's `elements` only. |
 | `--set appStore.searchResults.video=` | `appStore.<placement>.video` | same keys | path | none | A [recording](#recordings) cut into the placement's looping video. Not for `universal`. |
 | `--set appStore.searchResults.videoSize.width=3000` `--set appStore.searchResults.videoSize.height=2000` | `appStore.<placement>.videoSize` | same keys | `{ width, height }` | the canvas; `h264` search results 3744x2496 | The size a placement's video is written at, in its shape and inside Apple's range: search results 1920x1280 to 3840x2560, event card 1920x1080 to 3840x2160, event details 1080x1920 to 2160x3840. The header is 3840x1646 only. |
 | `--set appStore.universal.enabled=false` | `appStore.<placement>.enabled` | same keys | boolean | on; In-App Events off | Write a placement or skip it: `header`, `searchResults`, `universal`, `eventCard`, `eventDetails`. |
@@ -261,8 +261,8 @@ With `--app-store`, tvos-assets also writes the creative assets App Store Connec
 | Product page header | `header.png` 3840x1646 | `header.mp4`, 5-30 s | on |
 | Search results | `search-results.png` 3840x2560 | `search-results.mp4`, 5-30 s | on |
 | Universal (header and search results in one) | `universal.png` 5244x2950 | none | on |
-| In-App Event card | `event-card.png` 3840x2160 | `event-card.mp4`, 15-30 s | off, needs `source` |
-| In-App Event details | `event-details.png` 2160x3840 | `event-details.mp4`, 15-30 s | off, needs `source` |
+| In-App Event card | `event-card.png` 3840x2160 | `event-card.mp4`, 5-30 s | off, needs `source` |
+| In-App Event details | `event-details.png` 2160x3840 | `event-details.mp4`, 5-30 s | off, needs `source` |
 
 Each placement in App Store Connect takes one image or one video. Images are opaque PNGs. Videos are written when a placement has `animate` or a recording: HEVC (libx265) with AAC audio in `.mp4`, or ProRes 422 HQ in `.mov` with `video.codec: "prores"` (VideoToolbox on a Mac). `video.codec: "h264"` writes H.264 High, with the search results video at 3744x2496 (3600x2400 at 60 fps) in place of 3840x2560: at the full size an H.264 file is Level 6.0, which Apple's hardware decoder plays with damaged blocks. Set another size with `searchResults.videoSize`, inside the 1920x1280 to 3840x2560 Apple's [specifications](https://developer.apple.com/help/app-store-connect/reference/app-information/creative-assets-specifications/) take; a size too big for H.264 is refused. Upload the files in App Store Connect under Header and Search Results, or to the Asset Library: see Apple's [App Store asset best practices and resources](https://developer.apple.com/app-store/asset-best-practices/).
 
@@ -372,7 +372,7 @@ To render one, name it as the `source` of each placement that should use it. Fro
 ART=./examples/row-artwork/1-dots.svg
 npm run dev -- --app-store --output ~ \
   --icon ./examples/honeycomb/brand/icon.svg \
-  --background ./examples/honeycomb/brand/background.svg --color "#FFC914" \
+  --background ./examples/honeycomb/brand/background.svg --color "#121214" \
   --set appStore.header.source=$ART --set appStore.header.animate.rows=20 \
   --set appStore.searchResults.source=$ART --set appStore.searchResults.animate.rows=20 \
   --set appStore.universal.source=$ART

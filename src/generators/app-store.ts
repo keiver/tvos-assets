@@ -71,7 +71,7 @@ export const APP_STORE_ASSETS: readonly AppStoreAsset[] = [
     width: 3840,
     height: 2160,
     video: "event-card",
-    minSeconds: 15,
+    minSeconds: 5,
   },
   {
     placement: "eventDetails",
@@ -80,7 +80,7 @@ export const APP_STORE_ASSETS: readonly AppStoreAsset[] = [
     width: 2160,
     height: 3840,
     video: "event-details",
-    minSeconds: 15,
+    minSeconds: 5,
   },
 ];
 
