@@ -1,6 +1,8 @@
 # Changelog
 
 ## [Unreleased]
+- feat(app-store): `animate.hold` with `rise` keeps each card fully up for that many seconds
+  before it sinks, so words on a card can be read. Without it a rise video is unchanged.
 
 ## [1.12.0] - 2026-12-08
 - feat(app-store): HEVC videos by default, a videoSize setting, and event videos from 5 s (#20)

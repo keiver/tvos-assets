@@ -16,10 +16,16 @@ export interface RiseFrames {
   frame(t: number): Promise<Buffer>;
 }
 
-/** How often a card comes up in a `seconds` loop, and how long it stays: both divide the loop. */
-export function riseTiming(seconds: number): { period: number; life: number } {
+/** How often a card comes up in a `seconds` loop, and how long it stays, `hold` of it fully up: the period divides the loop. */
+export function riseTiming(seconds: number, hold = 0): { period: number; life: number } {
   const period = seconds / Math.max(1, Math.round(seconds / PERIOD));
-  return { period, life: Math.min(LIFE, period * 0.44) };
+  return { period, life: Math.min(LIFE, period * 0.44) + hold };
+}
+
+/** The longest `hold` a `seconds` loop takes: a card is back in the surface before it comes up again. */
+export function maxRiseHold(seconds: number): number {
+  const { period, life } = riseTiming(seconds);
+  return +(period - life).toFixed(6);
 }
 
 const smooth = (from: number, to: number, t: number): number => {
@@ -27,10 +33,10 @@ const smooth = (from: number, to: number, t: number): number => {
   return x * x * x * (x * (x * 6 - 15) + 10);
 };
 
-/** Height (0 flat, 1 fully up) `t` seconds into a card's `life`: a faint relief, the rise, then the same back down. */
-export function riseHeight(t: number, life: number): number {
+/** Height (0 flat, 1 fully up) `t` seconds into a card's `life`: a faint relief, the rise, `hold` seconds fully up, then the same back down. */
+export function riseHeight(t: number, life: number, hold = 0): number {
   if (t <= 0 || t >= life) return 0;
-  const u = Math.min(t, life - t), half = life / 2;
+  const u = Math.min(t, life - t), half = (life - hold) / 2;
   return 0.2 * smooth(0, half * 0.4, u) + 0.8 * smooth(half * 0.42, half * 0.96, u);
 }
 
@@ -95,6 +101,8 @@ export async function riseFrames(
   height: number,
   centre: { x: number; y: number },
   seconds: number,
+  /** Seconds each card stays fully up. */
+  hold = 0,
 ): Promise<RiseFrames> {
   const fail = (message: string): never => {
     throw new Error(`Row artwork: ${message}.`);
@@ -172,11 +180,11 @@ export async function riseFrames(
     fail(`for animate.rise each card must draw on its own; with every card up the frame is ${diff.toFixed(2)} off the still (shadows reaching the next card, or art that is not drawn through the mask)`);
   }
 
-  const { period, life } = riseTiming(seconds);
+  const { period, life } = riseTiming(seconds, hold);
   return {
     frame: (t) => compose((cell) => {
       const local = (((t - risePhase(cell.n, cell.k, period)) % period) + period) % period;
-      return Math.round(riseHeight(local, life) * STATES);
+      return Math.round(riseHeight(local, life, hold) * STATES);
     }),
   };
 }

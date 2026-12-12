@@ -316,10 +316,10 @@ interface RowVideo extends FrameVideo {
  * Lift the cards of row artwork out of the surface and back, a few at a time, each at the same
  * moments of every loop, so the last frame runs into the first.
  */
-export async function encodeRise(options: RowVideo): Promise<void> {
+export async function encodeRise(options: RowVideo & { /** Seconds each card stays fully up. */ hold?: number }): Promise<void> {
   const { width, height, seconds } = options;
   const art = parseRowArtwork(readFileSync(options.source, "utf8"));
-  const source = await riseFrames(art, width, height, options.centre ?? { x: width / 2, y: height / 2 }, seconds);
+  const source = await riseFrames(art, width, height, options.centre ?? { x: width / 2, y: height / 2 }, seconds, options.hold);
   await encodeFrames(options, source.frame);
 }
 
@@ -447,7 +447,7 @@ export async function generateAppStoreVideos(
     // A written size that differs from the canvas is part of the key, so a video made at another size is rendered again.
     const resized = size.width === asset.width && size.height === asset.height ? [] : [size.width, size.height];
     const sound = [Boolean(audio), AUDIO_CROSSFADE, audioStart ?? null, audioEnd ?? null, ...resized];
-    const animate = (placement.animate ?? {}) as { rows?: number; rise?: number };
+    const animate = (placement.animate ?? {}) as { rows?: number; rise?: number; hold?: number };
     const scene = placement.video ? undefined : sceneAnimate(placement);
     const composed = scene ? await composeScene(config, asset, mark) : undefined;
     const key = placement.video
@@ -462,7 +462,7 @@ export async function generateAppStoreVideos(
       browser ??= await openSceneBrowser();
       await encodeScene({ ...common, svg: composed.svg, seconds: composed.scene.loop as number, browser });
     } else if (animate.rise) {
-      await encodeRise({ ...common, source: placement.source as string, seconds: animate.rise, centre });
+      await encodeRise({ ...common, source: placement.source as string, seconds: animate.rise, hold: animate.hold, centre });
     } else {
       await encodeRows({ ...common, source: placement.source as string, seconds: animate.rows as number, centre });
     }

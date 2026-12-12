@@ -4,6 +4,7 @@ import { homedir } from "node:os";
 import sharp from "sharp";
 import type { Idiom, ImageStackAssetConfig, SceneAnimate, SplashScreenLogoConfig, TvOSImageCreatorConfig } from "./types.js";
 import { darkenHex } from "./utils/color.js";
+import { maxRiseHold } from "./utils/rise-frames.js";
 import { parseSelect } from "./utils/svg-scene.js";
 import { checkVideoSize } from "./utils/video-size.js";
 import { IDIOM_KEYS, IDIOM_SCALES, IDIOMS } from "./splash.js";
@@ -709,10 +710,12 @@ export function resolveConfig(cliArgs: CLIArgs): TvOSImageCreatorConfig {
         const art = placement.source ?? placement.backgroundImage ?? merged.appStore.backgroundImage ?? merged.inputs.backgroundImage;
         validateSceneAnimate(placement.animate as SceneAnimate, key, art, NO_VIDEO);
       } else {
-        if (kinds.length !== 1 || (kinds[0] !== "rows" && kinds[0] !== "rise")) {
-          throw new Error(`appStore.${key}.animate takes one of rows or rise, got: ${kinds.join(", ") || "neither"}.`);
+        const hold = (placement.animate as { hold?: number }).hold;
+        const motions = kinds.filter((kind) => kind !== "hold");
+        if (motions.length !== 1 || (motions[0] !== "rows" && motions[0] !== "rise")) {
+          throw new Error(`appStore.${key}.animate takes one of rows or rise, got: ${motions.join(", ") || "neither"}.`);
         }
-        const kind = kinds[0];
+        const kind = motions[0];
         const seconds = (placement.animate as Record<string, number>)[kind];
         const min = MIN_VIDEO_SECONDS;
         if (key === "universal") throw new Error(`appStore.universal.animate is not supported: ${NO_VIDEO}.`);
@@ -721,6 +724,13 @@ export function resolveConfig(cliArgs: CLIArgs): TvOSImageCreatorConfig {
         }
         if (!Number.isFinite(seconds) || seconds < min || seconds > 30) {
           throw new Error(`Invalid appStore.${key}.animate.${kind}: "${String(seconds)}". Use ${min} to 30 seconds.`);
+        }
+        if (hold !== undefined) {
+          if (kind !== "rise") throw new Error(`appStore.${key}.animate.hold goes with rise: it is how long a risen card stays up.`);
+          const most = maxRiseHold(seconds);
+          if (!Number.isFinite(hold) || hold < 0 || hold > most) {
+            throw new Error(`Invalid appStore.${key}.animate.hold: "${String(hold)}". Use 0 to ${most} seconds in a ${seconds} s loop.`);
+          }
         }
       }
     }

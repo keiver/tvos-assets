@@ -176,6 +176,21 @@ describe("row motion", () => {
       resolveConfig({ icon, background, color: "#000000", overrides: { appStore: { eventCard: { enabled: true, source: art, animate: { rise: 4 } } } } }),
     ).toThrow(/animate\.rise: "4"\. Use 5 to 30 seconds/);
   });
+
+  it("takes a hold with rise, up to the time a card spends in the surface, and refuses one with rows", async () => {
+    const icon = await writeImage("icon.png", 1280, 4);
+    const background = await writeImage("bg.png", 2000, 3);
+    const art = join(TMP, "wall.svg");
+    writeFileSync(art, ROW_SVG);
+    const header = (animate: object) => resolveConfig({ icon, background, color: "#000000", overrides: { appStore: { enabled: true, header: { source: art, animate } } } } as never);
+    expect(header({ rise: 20, hold: 2 }).appStore.header.animate).toEqual({ rise: 20, hold: 2 });
+    expect(header({ rise: 20, hold: 5.6 }).appStore.header.animate).toEqual({ rise: 20, hold: 5.6 });
+    expect(() => header({ rise: 20, hold: 6 })).toThrow(/Invalid appStore\.header\.animate\.hold: "6"\. Use 0 to 5\.6 seconds in a 20 s loop/);
+    expect(() => header({ rise: 5, hold: 3 })).toThrow(/animate\.hold: "3"\. Use 0 to 2\.8 seconds in a 5 s loop/);
+    expect(() => header({ rise: 20, hold: -1 })).toThrow(/Invalid appStore\.header\.animate\.hold: "-1"/);
+    expect(() => header({ rows: 20, hold: 2 })).toThrow(/animate\.hold goes with rise/);
+    expect(() => header({ hold: 2 })).toThrow(/animate takes one of rows or rise, got: neither/);
+  });
 });
 
 describe("audioLoopFilter", () => {

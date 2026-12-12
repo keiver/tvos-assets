@@ -159,11 +159,12 @@ export interface AppStorePlacementConfig {
   source?: string;
   /**
    * Loop length in seconds (5-30) of a video of row-artwork `source`: `rows` slides its rows,
-   * `rise` lifts its cards out of the surface and back, a few at a time. A scene (`loop`,
+   * `rise` lifts its cards out of the surface and back, a few at a time, each fully up for
+   * `hold` seconds. A scene (`loop`,
    * `elements`) is an SVG played by a browser, its own SMIL plus the `elements` rules: the
    * backdrop with the mark drawn in the safe area, or a `source` as it is.
    */
-  animate?: { rows: number } | { rise: number } | SceneAnimate;
+  animate?: { rows: number } | { rise: number; hold?: number } | SceneAnimate;
   /** A recording (.mov, .mp4, .m4v) to cut into this placement's looping video. */
   video?: string;
   /**

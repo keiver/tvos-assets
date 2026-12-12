@@ -1,7 +1,7 @@
 jest.setTimeout(120000);
 
 import sharp from "sharp";
-import { riseFrames, riseHeight, risePhase, riseTiming, rowStill } from "../../src/utils/rise-frames";
+import { maxRiseHold, riseFrames, riseHeight, risePhase, riseTiming, rowStill } from "../../src/utils/rise-frames";
 import { parseRowArtwork, renderRows } from "../../src/utils/svg-rows";
 import { RAISED_SVG, ROW_SVG } from "../fixtures/row-artwork";
 
@@ -23,6 +23,20 @@ describe("riseTiming", () => {
     expect(riseTiming(15).life).toBeCloseTo(3.3, 9);
     expect(riseTiming(5)).toEqual({ period: 5, life: 2.2 });
   });
+
+  it("adds the hold to the time a card is out, and leaves how often it comes up alone", () => {
+    expect(riseTiming(20, 2)).toEqual({ period: 10, life: 6.4 });
+    expect(riseTiming(5, 1).period).toBe(5);
+    expect(riseTiming(5, 1).life).toBeCloseTo(3.2, 9);
+  });
+});
+
+describe("maxRiseHold", () => {
+  it("is the time a card otherwise spends in the surface", () => {
+    expect(maxRiseHold(20)).toBe(5.6);
+    expect(maxRiseHold(30)).toBe(5.6);
+    expect(maxRiseHold(5)).toBe(2.8);
+  });
 });
 
 describe("riseHeight", () => {
@@ -43,6 +57,15 @@ describe("riseHeight", () => {
       expect(h).toBeGreaterThanOrEqual(last);
       last = h;
     }
+  });
+
+  it("stays fully up for the hold, and rises and sinks as it does without one", () => {
+    for (const t of [2.2, 2.7, 3.2, 3.7, 4.2]) expect(riseHeight(t, 6.4, 2)).toBeCloseTo(1, 9);
+    for (const t of [0.3, 0.9, 1.3, 1.8, 2.05]) {
+      expect(riseHeight(t, 6.4, 2)).toBeCloseTo(riseHeight(t, 4.4), 9);
+      expect(riseHeight(6.4 - t, 6.4, 2)).toBeCloseTo(riseHeight(t, 4.4), 9);
+    }
+    expect(riseHeight(6.4, 6.4, 2)).toBe(0);
   });
 });
 
