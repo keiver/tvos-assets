@@ -107,7 +107,7 @@ SVG inputs are rasterized at the density each size needs, so a small viewBox sti
 | `--app-store-center <path>` | `appStore.centerImage` | `appStore.centerImage` | path | `--mark` | Art centred in each safe area instead of the mark, such as a wordmark, contain-fit. |
 | `--set appStore.iconScale=` | `appStore.iconScale` | `appStore.iconScale` | number | `0.8` | How much of each safe area the centred art covers. |
 | `--set appStore.header.source=` | `appStore.<placement>.source` | same keys | path | none | Finished art (SVG or PNG) for a placement. Required for `eventCard` and `eventDetails`. See [Row artwork](#row-artwork). |
-| `--set appStore.header.animate.rows=20` | `appStore.<placement>.animate` | same keys | `{ rows: seconds }`, `{ rise: seconds }` or `{ loop: seconds, elements: [...] }` | none | A looping video: row artwork's rows sliding or its [cards rising](#cards-that-rise), or a [scene](#scene-artwork) played in Chrome: the backdrop with the mark, or a `source`. 5-30 s. `universal` takes a scene's `elements` only. |
+| `--set appStore.header.animate.rows=20` | `appStore.<placement>.animate` | same keys | `{ rows: seconds }`, `{ rise: seconds, hold: seconds }` or `{ loop: seconds, elements: [...] }` | none | A looping video: row artwork's rows sliding or its [cards rising](#cards-that-rise), or a [scene](#scene-artwork) played in Chrome: the backdrop with the mark, or a `source`. 5-30 s. `universal` takes a scene's `elements` only. |
 | `--set appStore.searchResults.video=` | `appStore.<placement>.video` | same keys | path | none | A [recording](#recordings) cut into the placement's looping video. Not for `universal`. |
 | `--set appStore.searchResults.videoSize.width=3000` `--set appStore.searchResults.videoSize.height=2000` | `appStore.<placement>.videoSize` | same keys | `{ width, height }` | the canvas; `h264` search results 3744x2496 | The size a placement's video is written at, in its shape and inside Apple's range: search results 1920x1280 to 3840x2560, event card 1920x1080 to 3840x2160, event details 1080x1920 to 2160x3840. The header is 3840x1646 only. |
 | `--set appStore.universal.enabled=false` | `appStore.<placement>.enabled` | same keys | boolean | on; In-App Events off | Write a placement or skip it: `header`, `searchResults`, `universal`, `eventCard`, `eventDetails`. |
@@ -413,7 +413,11 @@ A file with a shadow that grows:
 </g>
 ```
 
-A card comes up every 10 s in a 20 or 30 s loop (once per loop in shorter ones), and cards next to each other come up at different moments. `rise` adds three rules:
+A card comes up every 10 s in a 20 or 30 s loop (once per loop in shorter ones), and cards next to each other come up at different moments.
+
+A card starts back down as soon as it is up. For cards with words to read, `hold` keeps each one fully up for that many seconds first: `animate: { rise: 20, hold: 2 }`. The rise and the sink keep their pace, so more cards are up at once. A 20 or 30 s loop takes up to 5.6 s, the time a card otherwise spends in the surface.
+
+`rise` adds three rules:
 
 | Rule | Why |
 |---|---|

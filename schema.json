@@ -548,7 +548,8 @@
             {
               "type": "object",
               "properties": {
-                "rise": { "type": "number", "minimum": 5, "maximum": 30, "description": "Loop length in seconds. Cards rise out of the surface and sink back a few at a time, their shadows growing with them; the surface is empty in between." }
+                "rise": { "type": "number", "minimum": 5, "maximum": 30, "description": "Loop length in seconds. Cards rise out of the surface and sink back a few at a time, their shadows growing with them; the surface is empty in between." },
+                "hold": { "type": "number", "minimum": 0, "default": 0, "description": "Seconds each card stays fully up before it sinks, for cards with words to read. At most the time a card otherwise spends in the surface: 5.6 in a 20 or 30 s loop." }
               },
               "required": ["rise"],
               "additionalProperties": false

@@ -39,7 +39,7 @@ const OPTIONAL_NUMBER_PATHS: ReadonlySet<string> = new Set([
   "brandAssets.topShelfImageWide.iconScale",
   ...IDIOMS.map((idiom) => `splashScreen.logo.idioms.${idiom}.size`),
   ...["header", "searchResults", "universal", "eventCard", "eventDetails"].flatMap((placement) =>
-    ["rows", "rise", "loop"].map((kind) => `appStore.${placement}.animate.${kind}`),
+    ["rows", "rise", "hold", "loop"].map((kind) => `appStore.${placement}.animate.${kind}`),
   ),
   ...["header", "searchResults", "universal", "eventCard", "eventDetails"].flatMap((placement) =>
     ["width", "height"].map((side) => `appStore.${placement}.videoSize.${side}`),
