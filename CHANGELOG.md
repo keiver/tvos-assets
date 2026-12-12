@@ -1,6 +1,10 @@
 # Changelog
 
 ## [Unreleased]
+
+## [1.13.0] - 2026-12-12
+- feat(app-store): animate.hold keeps each risen card fully up for a set time before it sinks (#22)
+
 - feat(app-store): `animate.hold` with `rise` keeps each card fully up for that many seconds
   before it sinks, so words on a card can be read. Without it a rise video is unchanged.
 
